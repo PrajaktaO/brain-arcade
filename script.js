@@ -290,6 +290,7 @@ function renderCompletion(data) {
   $("archive-nav").hidden = !ARCHIVE_ENABLED;
   $("archive-nav-today").hidden = !archiveDate;
   $("archive-nav-calendar").textContent = archiveDate ? "Pick another puzzle" : "Play past puzzles";
+  $("reminder-panel").hidden = Boolean(archiveDate);
   $("closing-note").textContent = archiveDate
     ? "Past puzzles count towards your record, but never change today's streak or rankings."
     : "Thanks for playing Brain Arcade. See you for the next daily challenge!";
@@ -1356,6 +1357,75 @@ async function sharePuzzleInvite() {
   }
 }
 
+// ----- Daily reminder (calendar file, no backend) -----
+const REMINDER_TIME_KEY = "brainArcadeReminderTime";
+const REMINDER_TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+function buildReminderIcs(timeValue, now = new Date(), gameUrl = "") {
+  const match = REMINDER_TIME_RE.exec(timeValue);
+  if (!match) return null;
+  const pad = (n) => String(n).padStart(2, "0");
+  // Start tomorrow in the player's own time zone ("floating" time, no zone).
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const day = `${start.getFullYear()}${pad(start.getMonth() + 1)}${pad(start.getDate())}`;
+  const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
+  const url = String(gameUrl || "").replace(/[\r\n]/g, "");
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Brain Arcade//Daily reminder//EN",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    "UID:brain-arcade-daily-reminder@prajaktao.github.io",
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${day}T${match[1]}${match[2]}00`,
+    "DURATION:PT10M",
+    "RRULE:FREQ=DAILY",
+    "SUMMARY:Brain Arcade: today's puzzle is ready",
+    `DESCRIPTION:Your daily puzzle is waiting. ${url}`.trim(),
+    url ? `URL:${url}` : "",
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:Brain Arcade: today's puzzle is ready",
+    "TRIGGER:PT0S",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].filter(Boolean).join("\r\n") + "\r\n";
+}
+
+function addDailyReminder() {
+  const timeValue = $("reminder-time").value;
+  const status = $("reminder-status");
+  const gameUrl = `${location.origin}${location.pathname}`;
+  const ics = buildReminderIcs(timeValue, new Date(), gameUrl);
+  if (!ics) {
+    status.textContent = "Please pick a time first.";
+    status.className = "share-status error";
+    return;
+  }
+  try { localStorage.setItem(REMINDER_TIME_KEY, timeValue); } catch (error) { /* optional */ }
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "brain-arcade-daily-reminder.ics";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+  status.textContent = "Open the file to add it to your calendar. It repeats every day. You can delete it from your calendar any time.";
+  status.className = "share-status";
+  trackAnalytics("reminder_added", { game_name: "Brain Arcade", method: "calendar_file", reminder_time: timeValue });
+}
+
+function initReminder() {
+  try {
+    const saved = localStorage.getItem(REMINDER_TIME_KEY);
+    if (saved && REMINDER_TIME_RE.test(saved)) $("reminder-time").value = saved;
+  } catch (error) { /* optional */ }
+  $("reminder-button").addEventListener("click", addDailyReminder);
+}
+
 if ($("archive-open-button")) $("archive-open-button").addEventListener("click", () => openArchive());
 $("archive-nav-calendar").addEventListener("click", () => openArchive());
 $("archive-back-button").addEventListener("click", () => openArchive(false));
@@ -1392,5 +1462,6 @@ $("did-you-know-button").addEventListener("click", () => {
 
 if ($("archive-open-button")) $("archive-open-button").hidden = !ARCHIVE_ENABLED;
 
+initReminder();
 renderChallengeBanner();
 $("start-button").textContent = startButtonLabel();

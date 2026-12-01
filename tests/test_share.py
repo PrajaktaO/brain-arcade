@@ -671,6 +671,35 @@ try:
         check("O9 HTML in the question is still shown as text", page.locator("#question img").count() == 0 and "<img" in page.text_content("#question"))
         ctx.close()
 
+        # ---- P. daily reminder (calendar file) ----
+        ctx, page, calls = make_context(browser, {
+            "start": [snapshot(), snapshot()],
+            "guess": [snapshot(attempts=1, elapsedSeconds=40, **SOLVED), snapshot(attempts=1, elapsedSeconds=40, **SOLVED)],
+        })
+        play_to_solution(page)
+        check("P1 reminder panel shown after a solve", page.is_visible("#reminder-panel"))
+        check("P2 default time is 09:00", page.input_value("#reminder-time") == "09:00")
+        page.fill("#reminder-time", "18:45")
+        with page.expect_download() as dl:
+            page.click("#reminder-button")
+        download = dl.value
+        path = download.path()
+        ics = open(path, "rb").read().decode("utf-8")
+        check("P3 file is named as an .ics", download.suggested_filename.endswith(".ics"), download.suggested_filename)
+        check("P4 repeats daily", "RRULE:FREQ=DAILY" in ics)
+        check("P5 starts at the chosen time", "DTSTART:" in ics and "T184500" in ics)
+        check("P6 has an alarm at the start time", "BEGIN:VALARM" in ics and "TRIGGER:PT0S" in ics)
+        check("P7 lines end with CRLF and the calendar is closed", ics.endswith("END:VCALENDAR\r\n") and "\r\n" in ics)
+        check("P8 no answer in the file", "piano" not in ics.lower())
+        check("P9 confirmation shown", "calendar" in page.inner_text("#reminder-status").lower())
+        page.reload()
+        play_to_solution(page)
+        check("P10 chosen time is remembered", page.input_value("#reminder-time") == "18:45", page.input_value("#reminder-time"))
+        page.fill("#reminder-time", "")
+        page.click("#reminder-button")
+        check("P11 empty time shows a message and no file", "pick a time" in page.inner_text("#reminder-status").lower())
+        ctx.close()
+
         browser.close()
 finally:
     server.terminate()

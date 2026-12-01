@@ -73,3 +73,7 @@ Planned for the archive (not built yet): `archive_opened`, `archive_day_selected
 - `puzzle_started` and `puzzle_completed` use the browser's memory to avoid duplicates. Clearing site data can send them again.
 - Ad blockers hide some players, so GA shows fewer than the real number. The database (`game_sessions`) is the true count of plays.
 - Reports (not Realtime) can run several hours late. Small numbers swing widely; judge by the week.
+
+## reminder_added
+Fired when a player taps "Add reminder" on the result page and a calendar file is downloaded.
+Parameters: game_name, method (calendar_file), reminder_time (HH:MM, the player's local time).
