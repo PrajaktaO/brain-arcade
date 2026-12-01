@@ -667,6 +667,12 @@ try:
         check("O8 no sideways scroll at 320 px with a picture", not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"))
         ctx.close()
 
+        ctx, page = question_page("Which society?\n\n[[img:images/pigpen-freemason.svg|A pigpen cipher key with a coded message below it]]", viewport={"width": 360, "height": 740})
+        page.wait_for_function("document.getElementById('question-image-img').naturalWidth > 0")
+        box = page.evaluate("(() => { const r = document.getElementById('question-image-img').getBoundingClientRect(); return [r.width, r.height]; })()")
+        check("O10 pigpen picture shows at 360 px, wide enough to read (at least 250 px)", page.is_visible("#question-image") and box[0] >= 250, str(box))
+        ctx.close()
+
         ctx, page = question_page('<img src=x onerror=alert(1)> Count them.')
         check("O9 HTML in the question is still shown as text", page.locator("#question img").count() == 0 and "<img" in page.text_content("#question"))
         ctx.close()

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 352" role="img">
+<text x="36" y="16" font-size="12" font-weight="700" letter-spacing="1.5" fill="#6b6890" font-family="Inter,Arial,sans-serif">THE KEY</text>
+<line x1="72" y1="26" x2="72" y2="134" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="36" y1="62" x2="144" y2="62" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="108" y1="26" x2="108" y2="134" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="36" y1="98" x2="144" y2="98" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<text x="54.0" y="49.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">A</text>
+<text x="90.0" y="49.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">B</text>
+<text x="126.0" y="49.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">C</text>
+<text x="54.0" y="85.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">D</text>
+<text x="90.0" y="85.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">E</text>
+<text x="126.0" y="85.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">F</text>
+<text x="54.0" y="121.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">G</text>
+<text x="90.0" y="121.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">H</text>
+<text x="126.0" y="121.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">I</text>
+<line x1="252" y1="26" x2="252" y2="134" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="216" y1="62" x2="324" y2="62" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="288" y1="26" x2="288" y2="134" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="216" y1="98" x2="324" y2="98" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="234.0" cy="34.0" r="2.8" fill="#6b5bd2"/>
+<text x="234.0" y="52.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">J</text>
+<circle cx="270.0" cy="34.0" r="2.8" fill="#6b5bd2"/>
+<text x="270.0" y="52.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">K</text>
+<circle cx="306.0" cy="34.0" r="2.8" fill="#6b5bd2"/>
+<text x="306.0" y="52.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">L</text>
+<circle cx="234.0" cy="70.0" r="2.8" fill="#6b5bd2"/>
+<text x="234.0" y="88.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">M</text>
+<circle cx="270.0" cy="70.0" r="2.8" fill="#6b5bd2"/>
+<text x="270.0" y="88.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">N</text>
+<circle cx="306.0" cy="70.0" r="2.8" fill="#6b5bd2"/>
+<text x="306.0" y="88.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">O</text>
+<circle cx="234.0" cy="106.0" r="2.8" fill="#6b5bd2"/>
+<text x="234.0" y="124.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">P</text>
+<circle cx="270.0" cy="106.0" r="2.8" fill="#6b5bd2"/>
+<text x="270.0" y="124.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">Q</text>
+<circle cx="306.0" cy="106.0" r="2.8" fill="#6b5bd2"/>
+<text x="306.0" y="124.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">R</text>
+<line x1="36" y1="150" x2="144" y2="258" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="144" y1="150" x2="36" y2="258" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<text x="90.0" y="179" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">S</text>
+<text x="58" y="211.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">T</text>
+<text x="122" y="211.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">U</text>
+<text x="90.0" y="247" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">V</text>
+<line x1="216" y1="150" x2="324" y2="258" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="324" y1="150" x2="216" y2="258" stroke="#2b2850" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="270.0" cy="161" r="2.8" fill="#6b5bd2"/>
+<text x="270.0" y="177" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">W</text>
+<circle cx="238" cy="193.0" r="2.8" fill="#6b5bd2"/>
+<text x="238" y="209.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">X</text>
+<circle cx="302" cy="193.0" r="2.8" fill="#6b5bd2"/>
+<text x="302" y="209.0" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">Y</text>
+<circle cx="270.0" cy="229" r="2.8" fill="#6b5bd2"/>
+<text x="270.0" y="245" text-anchor="middle" font-size="18" font-weight="600" fill="#2b2850" font-family="Inter,Arial,sans-serif">Z</text>
+<line x1="36" y1="274" x2="324" y2="274" stroke="#d9d6ee" stroke-width="1.5"/>
+<text x="36" y="298" font-size="12" font-weight="700" letter-spacing="1.5" fill="#6b6890" font-family="Inter,Arial,sans-serif">THE MESSAGE</text>
+<line x1="17" y1="316" x2="39" y2="316" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="17" y1="338" x2="39" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="17" y1="316" x2="17" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="55" y1="316" x2="77" y2="316" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="55" y1="316" x2="55" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<circle cx="66.0" cy="327.0" r="3" fill="#6b5bd2"/>
+<line x1="93" y1="316" x2="115" y2="316" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="93" y1="338" x2="115" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="93" y1="316" x2="93" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="115" y1="316" x2="115" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="131" y1="316" x2="153" y2="316" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="131" y1="338" x2="153" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="131" y1="316" x2="131" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="153" y1="316" x2="153" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="169" y1="316" x2="191" y2="316" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="169" y1="338" x2="191" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="191" y1="316" x2="191" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<circle cx="180.0" cy="327.0" r="3" fill="#6b5bd2"/>
+<line x1="207" y1="338" x2="229" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="229" y1="316" x2="229" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="245" y1="316" x2="256.0" y2="335.8" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="267" y1="316" x2="256.0" y2="335.8" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="283" y1="316" x2="305" y2="316" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="283" y1="338" x2="305" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="283" y1="316" x2="283" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<circle cx="294.0" cy="327.0" r="3" fill="#6b5bd2"/>
+<line x1="321" y1="316" x2="343" y2="316" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="321" y1="338" x2="343" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="321" y1="316" x2="321" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<line x1="343" y1="316" x2="343" y2="338" stroke="#2b2850" stroke-width="3" stroke-linecap="round"/>
+<circle cx="332.0" cy="327.0" r="3" fill="#6b5bd2"/>
+</svg>
