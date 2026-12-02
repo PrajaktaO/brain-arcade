@@ -1444,7 +1444,7 @@ function addDailyReminder() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-  status.textContent = "Open the file to add it to your calendar. It repeats every day. You can delete it from your calendar any time.";
+  status.textContent = "Open the downloaded file to add it to your calendar.";
   status.className = "share-status";
   renderReminderPanel();
   trackAnalytics("reminder_added", { game_name: "Brain Arcade", method: "calendar_file", reminder_time: timeValue });

@@ -909,3 +909,8 @@ button.cal-today:hover {
 .did-you-know strong {
   font-weight: 800;
 }
+
+/* No empty gap at the bottom of the reminder box when there is no message. */
+#reminder-status:empty {
+  display: none;
+}
