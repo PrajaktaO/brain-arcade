@@ -77,3 +77,7 @@ Planned for the archive (not built yet): `archive_opened`, `archive_day_selected
 ## reminder_added
 Fired when a player taps "Add reminder" on the result page and a calendar file is downloaded.
 Parameters: game_name, method (calendar_file), reminder_time (HH:MM, the player's local time).
+
+## reminder_already_set
+Fired when a player taps "I already have a reminder" on the result page. The panel then shows a short note instead of the form.
+Parameters: game_name.
