@@ -677,6 +677,12 @@ try:
         check("O9 HTML in the question is still shown as text", page.locator("#question img").count() == 0 and "<img" in page.text_content("#question"))
         ctx.close()
 
+        RAIL = "THE ZIGZAG NOTE\n\nMIINGTDH\n\n[[img:images/rail-fence-zigzag.svg|Three rails with eight numbered dots joined by a zigzag line]]"
+        ctx, page = question_page(RAIL)
+        page.wait_for_function("document.getElementById('question-image-img').naturalWidth > 0")
+        check("O10 the rail fence picture loads", page.evaluate("document.getElementById('question-image-img').naturalWidth") > 0 and page.get_attribute("#question-image-img", "src") == "images/rail-fence-zigzag.svg")
+        ctx.close()
+
         # ---- P. daily reminder (calendar file) ----
         ctx, page, calls = make_context(browser, {
             "start": [snapshot(), snapshot()],
