@@ -704,7 +704,7 @@ try:
         check("O10 the rail fence picture loads", page.evaluate("document.getElementById('question-image-img').naturalWidth") > 0 and page.get_attribute("#question-image-img", "src") == "images/rail-fence-zigzag.svg")
         ctx.close()
 
-        # ---- P. popups: reminder until confirmed, then feedback, then share ----
+        # ---- P. popups: reminder until confirmed, then share ----
         two = {
             "start": [snapshot(), snapshot()],
             "guess": [snapshot(attempts=1, elapsedSeconds=40, **SOLVED), snapshot(attempts=1, elapsedSeconds=40, **SOLVED)],
@@ -713,7 +713,7 @@ try:
         play_to_solution(page)
         page.wait_for_selector("#reminder-panel:not([hidden])")
         check("P1 reminder sheet opens by itself after a solve", page.is_visible("#reminder-panel") and page.is_visible("#sheet-dim"))
-        check("P1b only one sheet at a time", page.is_hidden("#feedback-panel") and page.is_hidden("#share-panel"))
+        check("P1b only one sheet at a time", page.is_hidden("#share-panel") and page.is_hidden("#survey-panel"))
         check("P2 default time is 09:00", page.input_value("#reminder-time") == "09:00")
         page.fill("#reminder-time", "18:45")
         with page.expect_download() as dl:
@@ -729,28 +729,10 @@ try:
         check("P9 after the download it asks the player to confirm", page.is_visible("#reminder-confirm") and page.is_hidden("#reminder-form"))
         check("P9b not counted as done until confirmed", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
         page.click("#reminder-confirm-button")
-        page.wait_for_selector("#feedback-panel:not([hidden])")
-        check("P10 confirming saves it and moves on to the feedback sheet", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "18:45" and page.is_hidden("#reminder-panel"))
-        check("P11 feedback Send is disabled until something is chosen", page.is_disabled("#feedback-send-button"))
-        page.click('#feedback-panel .pill[data-value="just_right"]')
-        page.click('#feedback-panel .pill[data-value="yes"]')
-        page.fill("#feedback-comment", "Loved it")
-        check("P12 chosen pills are marked pressed", page.get_attribute('#feedback-panel .pill[data-value="just_right"]', "aria-pressed") == "true")
-        sent = []
-        def fb(route):
-            req = route.request
-            if req.method == "OPTIONS":
-                route.fulfill(status=200, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
-                return
-            sent.append(json.loads(req.post_data or "{}"))
-            route.fulfill(status=201, headers={"access-control-allow-origin": "*"}, body="")
-        page.route("**/rest/v1/puzzle_feedback", fb)
-        page.click("#feedback-send-button")
         page.wait_for_selector("#share-panel:not([hidden])")
-        check("P13 feedback is posted with the answers", len(sent) == 1 and sent[0].get("difficulty") == "just_right" and sent[0].get("liked") is True and sent[0].get("comment") == "Loved it" and sent[0].get("puzzle_date") == "2026-10-19" and sent[0].get("solved") is True, str(sent))
-        check("P14 after feedback the share sheet follows", page.is_visible("#share-panel"))
+        check("P10 confirming saves it and moves on to the share sheet", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "18:45" and page.is_hidden("#reminder-panel"))
         page.keyboard.press("Escape")
-        check("P15 Escape closes the last sheet and the page is usable again", page.is_hidden("#sheet-root") and page.is_visible("#open-share-button"))
+        check("P11 Escape closes the last sheet and the page is usable again", page.is_hidden("#sheet-root") and page.is_visible("#open-share-button"))
         page.reload()
         play_to_solution(page)
         page.wait_for_timeout(1800)
@@ -771,11 +753,8 @@ try:
         with page.expect_download():
             page.click("#reminder-button")
         page.click("#reminder-notyet-button")
-        page.wait_for_selector("#feedback-panel:not([hidden])")
-        check("P20 Not yet leaves the reminder unconfirmed", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
-        page.click("#feedback-notnow-button")
         page.wait_for_selector("#share-panel:not([hidden])")
-        check("P21 Not now on feedback goes to share and posts nothing", page.is_visible("#share-panel"))
+        check("P20 Not yet leaves the reminder unconfirmed and moves to share", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
         page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
@@ -783,35 +762,119 @@ try:
         check("P22 the next day it asks about the reminder again", page.is_visible("#reminder-form"))
         ctx.close()
 
-        # "I already have a reminder" skips straight to feedback, and the reminder is never asked again
+        # "I already have a reminder" skips to share, and the reminder is never asked again
         ctx, page, calls = make_context(browser, two, auto_sheets=True)
         play_to_solution(page)
         page.wait_for_selector("#reminder-panel:not([hidden])")
         check("P23 first visit shows the I-already-have-one link", page.is_visible("#reminder-have-button") and "once" in page.inner_text("#reminder-note"))
         page.click("#reminder-have-button")
-        page.wait_for_selector("#feedback-panel:not([hidden])")
-        check("P24 I already have one moves on to feedback", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "existing")
-        page.click(".sheet-close >> visible=true")
         page.wait_for_selector("#share-panel:not([hidden])")
+        check("P24 I already have one saves it and moves on", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "existing")
         page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
-        page.wait_for_selector("#feedback-panel:not([hidden])")
-        check("P25 with a confirmed reminder the sequence starts at feedback", page.is_hidden("#reminder-panel"))
-        page.click("#sheet-dim", position={"x": 5, "y": 5})
         page.wait_for_selector("#share-panel:not([hidden])")
-        check("P26 tapping outside also moves to the next sheet", True)
+        check("P25 with a confirmed reminder the sequence starts at share", page.is_hidden("#reminder-panel"))
+        page.click("#sheet-dim", position={"x": 5, "y": 5})
+        check("P26 tapping outside closes it", page.is_hidden("#sheet-root"))
         ctx.close()
 
-        # a failed feedback post shows an error and is not recorded as sent
-        ctx, page, calls = make_context(browser, two, storage={"brainArcadeReminderDone": "existing"}, auto_sheets=True)
+        # ---- R. one-tap rating on the result page ----
+        ctx, page, calls = make_context(browser, two)
+        sent = []
+        def fb(route):
+            req = route.request
+            if req.method == "OPTIONS":
+                route.fulfill(status=200, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
+                return
+            sent.append(json.loads(req.post_data or "{}"))
+            route.fulfill(status=201, headers={"access-control-allow-origin": "*"}, body="")
+        page.route("**/rest/v1/puzzle_feedback", fb)
+        play_to_solution(page)
+        check("R1 the rating box is on the page, not a popup", page.is_visible("#rating-box") and page.is_hidden("#sheet-root"))
+        check("R2 reasons and comment are hidden at first", page.is_hidden("#rating-reasons") and page.is_hidden("#rating-more"))
+        page.click('#rating-box [data-liked="yes"]')
+        page.wait_for_function("document.getElementById('rating-status').textContent.length > 0")
+        check("R3 Liked it posts straight away", len(sent) == 1 and sent[0].get("liked") is True and sent[0].get("reason") is None and sent[0].get("puzzle_date") == "2026-10-19" and sent[0].get("solved") is True, str(sent))
+        check("R4 Liked it offers Tell us more but no reasons", page.is_visible("#rating-more-button") and page.is_hidden("#rating-reasons"))
+        page.click('#rating-box [data-liked="no"]')
+        check("R5 Not for me shows the reasons", page.is_visible("#rating-reasons") and page.locator("#rating-reasons .pill").count() == 5)
+        page.click('#rating-box [data-reason="confusing"]')
+        page.wait_for_timeout(300)
+        check("R6 a reason posts a new row with liked false and the reason", sent[-1].get("liked") is False and sent[-1].get("reason") == "confusing", str(sent[-1]))
+        page.click("#rating-more-button")
+        page.fill("#rating-comment", "Too wordy")
+        page.click("#rating-send-button")
+        page.wait_for_timeout(300)
+        check("R7 the comment posts with the rating", sent[-1].get("comment") == "Too wordy" and sent[-1].get("reason") == "confusing" and sent[-1].get("liked") is False, str(sent[-1]))
+        check("R8 a note asks for no personal details", "personal details" in page.text_content("#rating-box").lower())
+        page.reload()
+        play_to_solution(page)
+        check("R9 the choice is remembered after a reload", page.get_attribute('#rating-box [data-liked="no"]', "aria-pressed") == "true" and page.get_attribute('#rating-box [data-reason="confusing"]', "aria-pressed") == "true")
+        ctx.close()
+
+        ctx, page, calls = make_context(browser, two)
         page.route("**/rest/v1/puzzle_feedback", lambda r: r.fulfill(status=500, headers={"access-control-allow-origin": "*"}, body="") if r.request.method != "OPTIONS" else r.fulfill(status=200, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"}))
         play_to_solution(page)
-        page.wait_for_selector("#feedback-panel:not([hidden])")
-        page.click('#feedback-panel .pill[data-value="too_hard"]')
-        page.click("#feedback-send-button")
-        page.wait_for_function("document.getElementById('feedback-status').textContent.length > 0")
-        check("P27 a failed send shows an error, stays open and can retry", "did not send" in page.inner_text("#feedback-status") and page.is_visible("#feedback-panel") and not page.is_disabled("#feedback-send-button") and page.evaluate("localStorage.getItem('brainArcadeFeedbackSent')") is None)
+        page.click('#rating-box [data-liked="yes"]')
+        page.wait_for_function("document.getElementById('rating-status').textContent.length > 0")
+        check("R10 a failed send shows an error and is not remembered", "did not send" in page.inner_text("#rating-status") and page.evaluate("localStorage.getItem('brainArcadeRatings')") is None)
+        ctx.close()
+
+        # ---- S. one-time survey the visit after the third solve ----
+        three = {"start": [snapshot(puzzleDate="2026-10-22")] * 2, "guess": [snapshot(puzzleDate="2026-10-22", attempts=1, elapsedSeconds=40, **SOLVED)] * 2}
+        store = {"brainArcadeSolvedDates": json.dumps(["2026-10-19", "2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}
+        ctx, page, calls = make_context(browser, three, storage=store, auto_sheets=True)
+        sv = []
+        def svr(route):
+            req = route.request
+            if req.method == "OPTIONS":
+                route.fulfill(status=200, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
+                return
+            sv.append(json.loads(req.post_data or "{}"))
+            route.fulfill(status=201, headers={"access-control-allow-origin": "*"}, body="")
+        page.route("**/rest/v1/survey_responses", svr)
+        play_to_solution(page)
+        page.wait_for_selector("#survey-panel:not([hidden])")
+        check("S1 the survey opens the visit after the third solve", page.is_visible("#survey-panel") and "Question 1 of 4" in page.inner_text("#survey-progress"))
+        check("S2 Next is off until an answer is picked", page.is_disabled("#survey-next-button"))
+        page.click('#survey-panel [data-step="0"] [data-value="friend"]')
+        page.click("#survey-next-button")
+        page.click('#survey-panel [data-step="1"] [data-value="stories"]')
+        page.click('#survey-panel [data-step="1"] [data-value="friends"]')
+        check("S3 question two allows several answers", page.locator('#survey-panel [data-step="1"] .pill[aria-pressed="true"]').count() == 2)
+        page.click("#survey-next-button")
+        page.click("#survey-skip-button")
+        check("S4 skipping works and reaches the last question", "Question 4 of 4" in page.inner_text("#survey-progress") and "personal details" in page.inner_text("#survey-panel").lower())
+        page.fill("#survey-suggestion", "More word puzzles")
+        page.click("#survey-next-button")
+        page.wait_for_selector("#share-panel:not([hidden])")
+        page.wait_for_timeout(300)
+        check("S5 the answers are posted once and share follows", len(sv) == 1 and sv[0].get("found_via") == "friend" and sorted(sv[0].get("reasons")) == ["friends", "stories"] and sv[0].get("difficulty") is None and sv[0].get("suggestion") == "More word puzzles", str(sv))
+        page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
+        page.reload()
+        play_to_solution(page)
+        page.wait_for_selector("#share-panel:not([hidden])")
+        check("S6 the survey never shows again", page.is_hidden("#survey-panel") and len(sv) == 1)
+        ctx.close()
+
+        # not on the day of the third solve, and not for fewer than three
+        ctx, page, calls = make_context(browser, three, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}, auto_sheets=True)
+        play_to_solution(page)
+        page.wait_for_selector("#share-panel:not([hidden])")
+        check("S7 the third solve itself does not show the survey", page.is_hidden("#survey-panel") and page.evaluate("localStorage.getItem('brainArcadeSurveyDone')") is None)
+        ctx.close()
+
+        # closing early sends what was answered
+        ctx, page, calls = make_context(browser, three, storage=store, auto_sheets=True)
+        sv = []
+        page.route("**/rest/v1/survey_responses", svr)
+        play_to_solution(page)
+        page.wait_for_selector("#survey-panel:not([hidden])")
+        page.click('#survey-panel [data-step="0"] [data-value="search"]')
+        page.click(".sheet-close >> visible=true")
+        page.wait_for_timeout(300)
+        check("S8 closing early still sends the answered part", len(sv) == 1 and sv[0].get("found_via") == "search", str(sv))
         ctx.close()
 
         browser.close()

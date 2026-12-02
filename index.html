@@ -129,9 +129,33 @@
         </div>
       </section>
       <p id="challenge-result" class="challenge-result" role="status" hidden></p>
+      <section id="rating-box" class="rating-box" aria-labelledby="rating-heading">
+        <p id="rating-heading" class="rating-heading">Did you enjoy this puzzle?</p>
+        <div class="pill-row">
+          <button class="pill" type="button" data-liked="yes" aria-pressed="false">Liked it</button>
+          <button class="pill" type="button" data-liked="no" aria-pressed="false">Not for me</button>
+        </div>
+        <div id="rating-reasons" hidden>
+          <p class="sheet-label">What was off?</p>
+          <div class="pill-row">
+            <button class="pill" type="button" data-reason="too_easy" aria-pressed="false">Too easy</button>
+            <button class="pill" type="button" data-reason="too_hard" aria-pressed="false">Too hard</button>
+            <button class="pill" type="button" data-reason="confusing" aria-pressed="false">The question was confusing</button>
+            <button class="pill" type="button" data-reason="unclear_answer" aria-pressed="false">The answer felt unfair or unclear</button>
+            <button class="pill" type="button" data-reason="other" aria-pressed="false">Something else</button>
+          </div>
+        </div>
+        <button id="rating-more-button" class="text-button" type="button" hidden>Tell us more</button>
+        <div id="rating-more" hidden>
+          <label for="rating-comment" class="sheet-label">Tell us more (optional)</label>
+          <textarea id="rating-comment" class="feedback-comment" maxlength="500" rows="3"></textarea>
+          <p class="share-note">Please don't include personal details.</p>
+          <button id="rating-send-button" class="primary-button" type="button">Send</button>
+        </div>
+        <p id="rating-status" class="share-status" role="status" aria-live="polite"></p>
+      </section>
       <div id="result-actions" class="result-actions">
         <button id="open-share-button" class="primary-button" type="button">Challenge a friend</button>
-        <button id="open-feedback-button" class="secondary-button" type="button">Rate this puzzle</button>
         <button id="open-reminder-button" class="secondary-button" type="button">Daily reminder</button>
       </div>
       <div id="archive-nav" class="archive-nav" hidden>
@@ -174,30 +198,49 @@
       <p id="reminder-status" class="share-status" role="status" aria-live="polite"></p>
     </section>
 
-    <section id="feedback-panel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="feedback-heading" hidden>
+    <section id="survey-panel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="survey-heading" hidden>
       <button class="sheet-close" type="button" aria-label="Close">&times;</button>
-      <h3 id="feedback-heading">How was today's puzzle?</h3>
-      <p class="sheet-label" id="fb-difficulty-label">Difficulty</p>
-      <div class="pill-row" role="group" aria-labelledby="fb-difficulty-label">
-        <button class="pill" type="button" data-field="difficulty" data-value="too_easy" aria-pressed="false">Too easy</button>
-        <button class="pill" type="button" data-field="difficulty" data-value="just_right" aria-pressed="false">Just right</button>
-        <button class="pill" type="button" data-field="difficulty" data-value="too_hard" aria-pressed="false">Too hard</button>
+      <h3 id="survey-heading">Quick question</h3>
+      <p id="survey-progress" class="share-note">Question 1 of 4</p>
+      <div class="survey-step" data-step="0">
+        <p class="sheet-label">How did you find Brain Arcade?</p>
+        <div class="pill-row">
+          <button class="pill" type="button" data-value="friend" aria-pressed="false">A friend shared it</button>
+          <button class="pill" type="button" data-value="social" aria-pressed="false">Social media</button>
+          <button class="pill" type="button" data-value="search" aria-pressed="false">Searching online</button>
+          <button class="pill" type="button" data-value="other" aria-pressed="false">Somewhere else</button>
+        </div>
       </div>
-      <p class="sheet-label" id="fb-liked-label">Did you enjoy it?</p>
-      <div class="pill-row" role="group" aria-labelledby="fb-liked-label">
-        <button class="pill" type="button" data-field="liked" data-value="yes" aria-pressed="false">Yes</button>
-        <button class="pill" type="button" data-field="liked" data-value="no" aria-pressed="false">Not really</button>
+      <div class="survey-step" data-step="1" hidden>
+        <p class="sheet-label">What brings you back? Pick as many as you like.</p>
+        <div class="pill-row">
+          <button class="pill" type="button" data-value="workout" aria-pressed="false">A daily brain workout</button>
+          <button class="pill" type="button" data-value="stories" aria-pressed="false">The stories and fun facts</button>
+          <button class="pill" type="button" data-value="friends" aria-pressed="false">Challenging friends</button>
+          <button class="pill" type="button" data-value="break" aria-pressed="false">A quick break in my day</button>
+        </div>
       </div>
-      <label for="feedback-comment" class="sheet-label">Anything to add? (optional)</label>
-      <textarea id="feedback-comment" class="feedback-comment" maxlength="500" rows="3"></textarea>
+      <div class="survey-step" data-step="2" hidden>
+        <p class="sheet-label">How hard do the puzzles usually feel?</p>
+        <div class="pill-row">
+          <button class="pill" type="button" data-value="too_easy" aria-pressed="false">Too easy</button>
+          <button class="pill" type="button" data-value="about_right" aria-pressed="false">About right</button>
+          <button class="pill" type="button" data-value="too_hard" aria-pressed="false">Too hard</button>
+        </div>
+      </div>
+      <div class="survey-step" data-step="3" hidden>
+        <label for="survey-suggestion" class="sheet-label">Anything you'd like us to add? (optional)</label>
+        <textarea id="survey-suggestion" class="feedback-comment" maxlength="500" rows="3"></textarea>
+        <p class="share-note">Please don't include personal details.</p>
+      </div>
       <div class="sheet-actions">
-        <button id="feedback-send-button" class="primary-button" type="button" disabled>Send</button>
-        <button id="feedback-notnow-button" class="text-button" type="button">Not now</button>
+        <button id="survey-next-button" class="primary-button" type="button">Next</button>
+        <button id="survey-skip-button" class="text-button" type="button">Skip</button>
       </div>
-      <p id="feedback-status" class="share-status" role="status" aria-live="polite"></p>
+      <p id="survey-status" class="share-status" role="status" aria-live="polite"></p>
     </section>
 
-      <section id="share-panel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-heading" hidden>
+    <section id="share-panel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-heading" hidden>
         <button class="sheet-close" type="button" aria-label="Close">&times;</button>
         <h3 id="share-heading">Challenge a friend</h3>
         <img id="share-image" class="share-image" alt="" hidden>

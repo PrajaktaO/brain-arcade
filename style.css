@@ -1042,3 +1042,26 @@ body.sheet-open {
   margin-top: 6px;
   text-align: center;
 }
+
+.rating-box {
+  margin: 0 0 22px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #faf9ff;
+  text-align: left;
+}
+
+.rating-heading {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.rating-box .text-button {
+  margin-top: 8px;
+}
+
+.rating-box .primary-button {
+  margin-top: 12px;
+  width: 100%;
+}
