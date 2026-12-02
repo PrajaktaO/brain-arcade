@@ -698,12 +698,32 @@ try:
         check("P7 lines end with CRLF and the calendar is closed", ics.endswith("END:VCALENDAR\r\n") and "\r\n" in ics)
         check("P8 no answer in the file", "piano" not in ics.lower())
         check("P9 confirmation shown", "calendar" in page.inner_text("#reminder-status").lower())
+        check("P9b form is replaced by a note saying no need to add it again", page.is_hidden("#reminder-form") and "18:45" in page.inner_text("#reminder-done") and "do not need to add it again" in page.inner_text("#reminder-done"))
         page.reload()
         play_to_solution(page)
-        check("P10 chosen time is remembered", page.input_value("#reminder-time") == "18:45", page.input_value("#reminder-time"))
+        check("P10 after a reload the note still shows, not the form", page.is_visible("#reminder-done") and page.is_hidden("#reminder-form") and "18:45" in page.inner_text("#reminder-done"))
+        page.click("#reminder-change-button")
+        check("P10b changing the time brings the form back with the saved time", page.is_visible("#reminder-form") and page.input_value("#reminder-time") == "18:45", page.input_value("#reminder-time"))
+        check("P10c the change warns about deleting the old reminder", "delete the old reminder" in page.inner_text("#reminder-note"))
         page.fill("#reminder-time", "")
         page.click("#reminder-button")
         check("P11 empty time shows a message and no file", "pick a time" in page.inner_text("#reminder-status").lower())
+        ctx.close()
+
+        # "I already have a reminder" hides the form for good
+        ctx, page, calls = make_context(browser, {
+            "start": [snapshot(), snapshot()],
+            "guess": [snapshot(attempts=1, elapsedSeconds=40, **SOLVED), snapshot(attempts=1, elapsedSeconds=40, **SOLVED)],
+        })
+        play_to_solution(page)
+        check("P12 first visit shows the form and the I-already-have-one link", page.is_visible("#reminder-form") and page.is_visible("#reminder-have-button"))
+        check("P12b the form says it only needs doing once", "once" in page.inner_text("#reminder-note"))
+        page.click("#reminder-have-button")
+        check("P13 the note replaces the form", page.is_visible("#reminder-done") and page.is_hidden("#reminder-form"))
+        check("P13b the note says it repeats every day", "every day" in page.inner_text("#reminder-done"))
+        page.reload()
+        play_to_solution(page)
+        check("P14 still hidden after a reload", page.is_hidden("#reminder-form") and page.is_visible("#reminder-done"))
         ctx.close()
 
         browser.close()

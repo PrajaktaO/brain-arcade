@@ -1359,6 +1359,9 @@ async function sharePuzzleInvite() {
 
 // ----- Daily reminder (calendar file, no backend) -----
 const REMINDER_TIME_KEY = "brainArcadeReminderTime";
+// Set once the player has a reminder ("time" = the time they chose, "existing" = they told us they already have one).
+// A web page cannot see the player's calendar, so this only records what the player did here.
+const REMINDER_DONE_KEY = "brainArcadeReminderDone";
 const REMINDER_TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 function buildReminderIcs(timeValue, now = new Date(), gameUrl = "") {
@@ -1394,6 +1397,33 @@ function buildReminderIcs(timeValue, now = new Date(), gameUrl = "") {
   ].filter(Boolean).join("\r\n") + "\r\n";
 }
 
+function readReminderDone() {
+  try { return localStorage.getItem(REMINDER_DONE_KEY) || ""; } catch (error) { return ""; }
+}
+
+function writeReminderDone(value) {
+  try { localStorage.setItem(REMINDER_DONE_KEY, value); } catch (error) { /* optional */ }
+}
+
+// Show either the form (no reminder yet) or a short note (reminder already set).
+function renderReminderPanel(showForm = false) {
+  const done = readReminderDone();
+  const hasReminder = Boolean(done) && !showForm;
+  $("reminder-done").hidden = !hasReminder;
+  $("reminder-form").hidden = hasReminder;
+  $("reminder-heading").textContent = hasReminder ? "Your daily reminder is on" : "Never miss a puzzle";
+  if (hasReminder) {
+    $("reminder-done-text").textContent = REMINDER_TIME_RE.test(done)
+      ? `You set it for ${done}. It repeats every day, so you do not need to add it again.`
+      : "You already have a daily reminder, and it repeats every day. You do not need to add it again.";
+  }
+  // A player changing the time may end up with two events, so say how to avoid that.
+  $("reminder-note").textContent = done
+    ? "If you add a new time, delete the old reminder from your calendar first, so you do not get two."
+    : "Pick a time and add a daily reminder to your phone's calendar. You only need to do this once, because it repeats every day.";
+  $("reminder-have-button").hidden = Boolean(done);
+}
+
 function addDailyReminder() {
   const timeValue = $("reminder-time").value;
   const status = $("reminder-status");
@@ -1405,6 +1435,7 @@ function addDailyReminder() {
     return;
   }
   try { localStorage.setItem(REMINDER_TIME_KEY, timeValue); } catch (error) { /* optional */ }
+  writeReminderDone(timeValue);
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -1415,7 +1446,15 @@ function addDailyReminder() {
   setTimeout(() => URL.revokeObjectURL(link.href), 4000);
   status.textContent = "Open the file to add it to your calendar. It repeats every day. You can delete it from your calendar any time.";
   status.className = "share-status";
+  renderReminderPanel();
   trackAnalytics("reminder_added", { game_name: "Brain Arcade", method: "calendar_file", reminder_time: timeValue });
+}
+
+function markReminderExisting() {
+  writeReminderDone("existing");
+  $("reminder-status").textContent = "";
+  renderReminderPanel();
+  trackAnalytics("reminder_already_set", { game_name: "Brain Arcade" });
 }
 
 function initReminder() {
@@ -1424,6 +1463,12 @@ function initReminder() {
     if (saved && REMINDER_TIME_RE.test(saved)) $("reminder-time").value = saved;
   } catch (error) { /* optional */ }
   $("reminder-button").addEventListener("click", addDailyReminder);
+  $("reminder-have-button").addEventListener("click", markReminderExisting);
+  $("reminder-change-button").addEventListener("click", () => {
+    $("reminder-status").textContent = "";
+    renderReminderPanel(true);
+  });
+  renderReminderPanel();
 }
 
 if ($("archive-open-button")) $("archive-open-button").addEventListener("click", () => openArchive());
