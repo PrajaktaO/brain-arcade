@@ -75,9 +75,21 @@ Planned for the archive (not built yet): `archive_opened`, `archive_day_selected
 - Reports (not Realtime) can run several hours late. Small numbers swing widely; judge by the week.
 
 ## reminder_added
-Fired when a player taps "Add reminder" on the result page and a calendar file is downloaded.
+Fired when a player taps "Add reminder" in the reminder popup and a calendar file is downloaded. It does not mean the reminder is in their calendar; see reminder_confirmed.
 Parameters: game_name, method (calendar_file), reminder_time (HH:MM, the player's local time).
 
 ## reminder_already_set
-Fired when a player taps "I already have a reminder" on the result page. The panel then shows a short note instead of the form.
+Fired when a player taps "I already have a reminder" in the reminder popup. The popup then closes and the reminder is never offered again automatically.
 Parameters: game_name.
+
+## reminder_confirmed
+Fired when a player taps "I've added it" after downloading the calendar file. Only then is the reminder counted as set and the popup stops appearing.
+Parameters: game_name, reminder_time (HH:MM).
+
+## feedback_submitted
+Fired when a player sends the "How was today's puzzle?" popup. The comment text is never sent to GA; it is stored only in the `puzzle_feedback` table.
+Parameters: game_name, difficulty (too_easy, just_right, too_hard, none), liked (true, false, none), has_comment (true or false).
+
+## popup_shown
+Fired each time a result-page popup opens. Compare it with `reminder_confirmed` and `feedback_submitted` to see how many players act on each popup.
+Parameters: game_name, popup (reminder, feedback, share), auto (true when it opened as part of the automatic sequence, false when the player tapped a button).

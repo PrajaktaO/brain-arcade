@@ -38,12 +38,16 @@ def snapshot(**kw):
 SOLVED = dict(completed=True, solved=True, correct=True, answer="A piano", explanation="Keys of a piano.")
 
 
-def make_context(browser, steps, init_script=None, storage=None, viewport=None):
+def make_context(browser, steps, init_script=None, storage=None, viewport=None, auto_sheets=False):
     ctx = browser.new_context(viewport=viewport or {"width": 1024, "height": 800}, permissions=["clipboard-read", "clipboard-write"])
     if init_script:
         ctx.add_init_script(init_script)
     if storage:
         ctx.add_init_script("; ".join(f"localStorage.setItem({json.dumps(k)}, {json.dumps(v)})" for k, v in storage.items()))
+    if not auto_sheets:
+        # Mark every puzzle date as already shown, so the automatic popups do not cover the page.
+        dates = sorted({d.get("puzzleDate") for v in steps.values() for d in v if isinstance(d, dict) and d.get("puzzleDate")} | {"2026-10-19", TODAY})
+        ctx.add_init_script(f"try {{ if (!localStorage.getItem('brainArcadeSheetsDone')) localStorage.setItem('brainArcadeSheetsDone', JSON.stringify({json.dumps(dates)})); }} catch (e) {{}}")
     page = ctx.new_page()
     queue = {k: list(v) for k, v in steps.items()}
     calls = []
@@ -69,6 +73,17 @@ def make_context(browser, steps, init_script=None, storage=None, viewport=None):
     return ctx, page, calls
 
 
+def open_sheet(page, name):
+    if not page.is_visible(f"#{name}-panel"):
+        page.click(f"#open-{name}-button")
+        page.wait_for_selector(f"#{name}-panel:not([hidden])")
+
+
+def click_share(page):
+    open_sheet(page, "share")
+    page.click("#share-button")
+
+
 def play_to_solution(page, solved=True):
     page.goto(BASE)
     page.click("#start-button")
@@ -90,6 +105,7 @@ try:
             "guess": [snapshot(attempts=2, hintsUsed=1, elapsedSeconds=134, **SOLVED)],
         })
         play_to_solution(page)
+        open_sheet(page, "share")
         check("A1 share panel visible after a solve", page.is_visible("#share-panel"))
         check("A2 there is nothing to choose: no share switch", page.locator('input[name="share-content"]').count() == 0 and not page.is_visible("#share-choice"))
         preview = page.text_content("#share-preview")
@@ -98,7 +114,7 @@ try:
         check("A4 attempts and time are no longer separate choices", page.locator('input[value="time"], input[value="attempts"]').count() == 0)
         check("A6 one Share button always shown, even without a share sheet", page.is_visible("#share-button") and page.locator("#copy-button").count() == 0)
         check("A7 copy button is the primary action when sharing unsupported", "primary-button" in page.get_attribute("#share-button", "class"))
-        page.click("#share-button")
+        click_share(page)
         page.wait_for_function("document.getElementById('share-status').textContent.length > 0")
         copied = page.evaluate("navigator.clipboard.readText()")
         check("A8 clipboard text has message and a link carrying the time", copied == full, repr(copied))
@@ -113,12 +129,13 @@ try:
             "guess": [snapshot(attempts=3, completed=True, solved=False, correct=False, answer="A piano", explanation="x")],
         })
         play_to_solution(page)
+        open_sheet(page, "share")
         check("B1 share panel shown when unsolved", page.is_visible("#share-panel"))
         check("B2 no choice offered when unsolved", page.locator('input[name="share-content"]').count() == 0)
         preview = page.text_content("#share-preview")
         check("B3 puzzle-only preview", preview == "🧠 🧩 Brain Arcade\n\nI couldn't crack this one. Can you?\n\n" + BASE + "?d=2026-10-19", repr(preview))
         check("B4 note says no result shared", "No result is shared" in page.inner_text("#share-note"))
-        page.click("#share-button")
+        click_share(page)
         page.wait_for_function("document.getElementById('share-status').textContent.length > 0")
         copied = page.evaluate("navigator.clipboard.readText()")
         check("B5 copied text matches preview, no answer", copied == preview and "piano" not in copied.lower(), repr(copied))
@@ -131,6 +148,7 @@ try:
         page.goto(BASE)
         page.click("#start-button")
         page.wait_for_selector("#completion-screen:not([hidden])")
+        open_sheet(page, "share")
         check("C1 panel visible after reload of a solved puzzle", page.is_visible("#share-panel"))
         check("C3 result preview after reload", "01:01" in page.text_content("#share-preview") and "1 try with no hints" in page.text_content("#share-preview"))
         ctx.close()
@@ -155,21 +173,22 @@ try:
             "guess": [snapshot(attempts=2, hintsUsed=1, elapsedSeconds=134, **SOLVED)],
         }, init_script=stub)
         play_to_solution(page)
+        open_sheet(page, "share")
         check("E1 native share button visible when supported", page.is_visible("#share-button"))
-        check("E2 only one button in the share panel", page.locator("#share-panel button").count() == 1)
-        page.click("#share-button")
+        check("E2 only one action button in the share sheet", page.locator("#share-panel button:not(.sheet-close)").count() == 1)
+        click_share(page)
         page.wait_for_function("window.__shared.length === 1")
         shared = page.evaluate("window.__shared[0]")
         check("E3 native share payload", shared == {"title": "Brain Arcade", "text": "🧠 🧩 Brain Arcade\n\nI solved it in 2 tries with 1 hint, taking 02:14. Can you beat that?\n\n" + BASE + "?d=2026-10-19&a=2&h=1&t=134"}, repr(shared))
         # user cancels the share sheet: no error, no copy
         page.evaluate("(() => { window.__shareBehaviour = () => Promise.reject(Object.assign(new Error('cancel'), {name: 'AbortError'})); })()")
-        page.click("#share-button")
+        click_share(page)
         page.wait_for_function("window.__shared.length === 2")
         page.wait_for_timeout(200)
         check("E4 cancelling the share sheet shows nothing", page.inner_text("#share-status") == "")
         # share fails for another reason: falls back to copy
         page.evaluate("(() => { window.__shareBehaviour = () => Promise.reject(Object.assign(new Error('nope'), {name: 'NotAllowedError'})); })()")
-        page.click("#share-button")
+        click_share(page)
         page.wait_for_function("document.getElementById('share-status').textContent.includes('Copied')")
         check("E5 other share failure falls back to copy", "Copied" in page.inner_text("#share-status"))
         page.screenshot(path=os.path.join(SHOTS, "desktop_native_share.png"), full_page=True)
@@ -185,7 +204,7 @@ try:
             "guess": [snapshot(attempts=2, hintsUsed=1, elapsedSeconds=134, **SOLVED)],
         }, init_script=block)
         play_to_solution(page)
-        page.click("#share-button")
+        click_share(page)
         page.wait_for_function("document.getElementById('share-status').textContent.length > 0")
         check("F1 copy failure shows a friendly error", "Couldn't copy" in page.inner_text("#share-status") and "error" in page.get_attribute("#share-status", "class"))
         ctx.close()
@@ -198,9 +217,10 @@ try:
         play_to_solution(page)
         overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         check("G1 no horizontal scroll at 320 px", overflow <= 0, f"overflow {overflow}px")
+        open_sheet(page, "share")
         box = page.eval_on_selector("#share-panel", "e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }")
         check("G2 share panel inside the 320 px screen", box[0] >= 0 and box[1] <= 320, str(box))
-        sizes = page.eval_on_selector_all("#share-button, #share-button", "els => els.filter(e => !e.hidden).map(e => e.getBoundingClientRect().height)")
+        sizes = page.eval_on_selector_all("#share-button, #open-share-button, #open-feedback-button, #open-reminder-button", "els => els.filter(e => !e.hidden).map(e => e.getBoundingClientRect().height)")
         check("G3 touch targets at least 44 px", all(s >= 44 for s in sizes), str(sizes))
         page.screenshot(path=os.path.join(SHOTS, "phone_completion.png"), full_page=True)
         ctx.close()
@@ -287,7 +307,7 @@ try:
         finish(page)
         events = datalayer(page)
         check("H6 completion outcome recorded", ["event", "challenge_completed", {"game_name": "Brain Arcade", "challenge_type": "time", "outcome": "beat"}] in events, str(events))
-        page.click("#share-button")
+        click_share(page)
         page.wait_for_function("document.getElementById('share-status').textContent.length > 0")
         copied = page.evaluate("navigator.clipboard.readText()")
         check("H7 new link carries own result, not the friend's", "t=134" in copied and "t=200" not in copied and "a=2" in copied, copied)
@@ -372,7 +392,7 @@ try:
         }, init_script=stub)
         play_to_solution(page)
         page.evaluate("(() => { window.__shareBehaviour = () => Promise.reject(Object.assign(new Error('cancel'), {name: 'AbortError'})); })()")
-        page.click("#share-button")
+        click_share(page)
         page.wait_for_function("window.__shared.length === 1")
         page.wait_for_timeout(200)
         check("I12 closing the share sheet is recorded as dismissed, not shared", "share_dismissed" in names(page) and "share_result" not in names(page), str(names(page)))
@@ -419,7 +439,7 @@ try:
         play_to_solution(page)
         page.wait_for_function("document.getElementById('share-image') && !document.getElementById('share-image').hidden")
         page.evaluate("window.dataLayer = []")
-        page.click("#share-button")
+        click_share(page)
         page.wait_for_function("window.__shared.length === 1")
         sent = page.evaluate("window.__shared[0]")
         check("K0 phones get the picture plus text and link", len(sent["files"]) == 1 and sent["files"][0]["type"] == "image/png" and sent["files"][0]["size"] > 5000 and "?d=2026-10-19&a=2&h=1&t=134" in sent["text"], str(sent)[:300])
@@ -442,6 +462,7 @@ try:
         finish(page)
         check("K5b no rematch button after the challenge result", page.locator("#rematch-button").count() == 0 and "Challenge them back" not in page.inner_text("body"))
         check("K5c friend's result is still shown", page.is_visible("#challenge-result"))
+        open_sheet(page, "share")
         check("K5d the normal Share button is still there", page.is_visible("#share-button"))
         ctx.close()
 
@@ -588,7 +609,7 @@ try:
         check("N1 one line of explanation is shown up front", page.text_content("#completed-explanation").startswith("Aurora is the glowing light show") and "Fun fact" not in page.text_content("#completed-explanation"), page.text_content("#completed-explanation"))
         check("N2 the answer is shown with it", page.text_content("#completed-answer") == "A piano")
         check("N3 Did you know? is offered but closed", page.is_visible("#did-you-know-button") and not page.is_visible("#did-you-know"))
-        order = page.evaluate("(() => { const a = document.getElementById('completed-explanation'); const s = document.getElementById('share-panel'); return !!(a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); })()")
+        order = page.evaluate("(() => { const a = document.getElementById('completed-explanation'); const s = document.getElementById('open-share-button'); return !!(a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); })()")
         check("N4 the explanation comes before the Share panel", order)
         check("N5 no explanation block left at the bottom", page.locator(".solution").count() == 0)
         page.evaluate("window.dataLayer = []")
@@ -683,53 +704,114 @@ try:
         check("O10 the rail fence picture loads", page.evaluate("document.getElementById('question-image-img').naturalWidth") > 0 and page.get_attribute("#question-image-img", "src") == "images/rail-fence-zigzag.svg")
         ctx.close()
 
-        # ---- P. daily reminder (calendar file) ----
-        ctx, page, calls = make_context(browser, {
+        # ---- P. popups: reminder until confirmed, then feedback, then share ----
+        two = {
             "start": [snapshot(), snapshot()],
             "guess": [snapshot(attempts=1, elapsedSeconds=40, **SOLVED), snapshot(attempts=1, elapsedSeconds=40, **SOLVED)],
-        })
+        }
+        ctx, page, calls = make_context(browser, two, auto_sheets=True)
         play_to_solution(page)
-        check("P1 reminder panel shown after a solve", page.is_visible("#reminder-panel"))
+        page.wait_for_selector("#reminder-panel:not([hidden])")
+        check("P1 reminder sheet opens by itself after a solve", page.is_visible("#reminder-panel") and page.is_visible("#sheet-dim"))
+        check("P1b only one sheet at a time", page.is_hidden("#feedback-panel") and page.is_hidden("#share-panel"))
         check("P2 default time is 09:00", page.input_value("#reminder-time") == "09:00")
         page.fill("#reminder-time", "18:45")
         with page.expect_download() as dl:
             page.click("#reminder-button")
         download = dl.value
-        path = download.path()
-        ics = open(path, "rb").read().decode("utf-8")
+        ics = open(download.path(), "rb").read().decode("utf-8")
         check("P3 file is named as an .ics", download.suggested_filename.endswith(".ics"), download.suggested_filename)
         check("P4 repeats daily", "RRULE:FREQ=DAILY" in ics)
         check("P5 starts at the chosen time", "DTSTART:" in ics and "T184500" in ics)
         check("P6 has an alarm at the start time", "BEGIN:VALARM" in ics and "TRIGGER:PT0S" in ics)
         check("P7 lines end with CRLF and the calendar is closed", ics.endswith("END:VCALENDAR\r\n") and "\r\n" in ics)
         check("P8 no answer in the file", "piano" not in ics.lower())
-        check("P9 confirmation shown", "calendar" in page.inner_text("#reminder-status").lower())
-        check("P9b form is replaced by a note saying no need to add it again", page.is_hidden("#reminder-form") and "18:45" in page.inner_text("#reminder-done") and "do not need to add it again" in page.inner_text("#reminder-done"))
+        check("P9 after the download it asks the player to confirm", page.is_visible("#reminder-confirm") and page.is_hidden("#reminder-form"))
+        check("P9b not counted as done until confirmed", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
+        page.click("#reminder-confirm-button")
+        page.wait_for_selector("#feedback-panel:not([hidden])")
+        check("P10 confirming saves it and moves on to the feedback sheet", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "18:45" and page.is_hidden("#reminder-panel"))
+        check("P11 feedback Send is disabled until something is chosen", page.is_disabled("#feedback-send-button"))
+        page.click('#feedback-panel .pill[data-value="just_right"]')
+        page.click('#feedback-panel .pill[data-value="yes"]')
+        page.fill("#feedback-comment", "Loved it")
+        check("P12 chosen pills are marked pressed", page.get_attribute('#feedback-panel .pill[data-value="just_right"]', "aria-pressed") == "true")
+        sent = []
+        def fb(route):
+            req = route.request
+            if req.method == "OPTIONS":
+                route.fulfill(status=200, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
+                return
+            sent.append(json.loads(req.post_data or "{}"))
+            route.fulfill(status=201, headers={"access-control-allow-origin": "*"}, body="")
+        page.route("**/rest/v1/puzzle_feedback", fb)
+        page.click("#feedback-send-button")
+        page.wait_for_selector("#share-panel:not([hidden])")
+        check("P13 feedback is posted with the answers", len(sent) == 1 and sent[0].get("difficulty") == "just_right" and sent[0].get("liked") is True and sent[0].get("comment") == "Loved it" and sent[0].get("puzzle_date") == "2026-10-19" and sent[0].get("solved") is True, str(sent))
+        check("P14 after feedback the share sheet follows", page.is_visible("#share-panel"))
+        page.keyboard.press("Escape")
+        check("P15 Escape closes the last sheet and the page is usable again", page.is_hidden("#sheet-root") and page.is_visible("#open-share-button"))
         page.reload()
         play_to_solution(page)
-        check("P10 after a reload the note still shows, not the form", page.is_visible("#reminder-done") and page.is_hidden("#reminder-form") and "18:45" in page.inner_text("#reminder-done"))
+        page.wait_for_timeout(1800)
+        check("P16 no popups again for the same puzzle after a reload", page.is_hidden("#sheet-root"))
+        page.click("#open-reminder-button")
+        check("P17 the reminder button shows the confirmed note", page.is_visible("#reminder-done") and "18:45" in page.inner_text("#reminder-done") and page.is_hidden("#reminder-form"))
         page.click("#reminder-change-button")
-        check("P10b changing the time brings the form back with the saved time", page.is_visible("#reminder-form") and page.input_value("#reminder-time") == "18:45", page.input_value("#reminder-time"))
-        check("P10c the change warns about deleting the old reminder", "delete the old reminder" in page.inner_text("#reminder-note"))
+        check("P18 change the time brings the form back with a warning", page.is_visible("#reminder-form") and page.input_value("#reminder-time") == "18:45" and "delete the old reminder" in page.inner_text("#reminder-note"))
         page.fill("#reminder-time", "")
         page.click("#reminder-button")
-        check("P11 empty time shows a message and no file", "pick a time" in page.inner_text("#reminder-status").lower())
+        check("P19 empty time shows a message and no file", "pick a time" in page.inner_text("#reminder-status").lower())
         ctx.close()
 
-        # "I already have a reminder" hides the form for good
-        ctx, page, calls = make_context(browser, {
-            "start": [snapshot(), snapshot()],
-            "guess": [snapshot(attempts=1, elapsedSeconds=40, **SOLVED), snapshot(attempts=1, elapsedSeconds=40, **SOLVED)],
-        })
+        # "Not yet" keeps the reminder pending; it comes back the next day
+        ctx, page, calls = make_context(browser, two, auto_sheets=True)
         play_to_solution(page)
-        check("P12 first visit shows the form and the I-already-have-one link", page.is_visible("#reminder-form") and page.is_visible("#reminder-have-button"))
-        check("P12b the form says it only needs doing once", "once" in page.inner_text("#reminder-note"))
-        page.click("#reminder-have-button")
-        check("P13 the note replaces the form", page.is_visible("#reminder-done") and page.is_hidden("#reminder-form"))
-        check("P13b the note says it repeats every day", "every day" in page.inner_text("#reminder-done"))
+        page.wait_for_selector("#reminder-panel:not([hidden])")
+        with page.expect_download():
+            page.click("#reminder-button")
+        page.click("#reminder-notyet-button")
+        page.wait_for_selector("#feedback-panel:not([hidden])")
+        check("P20 Not yet leaves the reminder unconfirmed", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
+        page.click("#feedback-notnow-button")
+        page.wait_for_selector("#share-panel:not([hidden])")
+        check("P21 Not now on feedback goes to share and posts nothing", page.is_visible("#share-panel"))
+        page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
-        check("P14 still hidden after a reload", page.is_hidden("#reminder-form") and page.is_visible("#reminder-done"))
+        page.wait_for_selector("#reminder-panel:not([hidden])")
+        check("P22 the next day it asks about the reminder again", page.is_visible("#reminder-form"))
+        ctx.close()
+
+        # "I already have a reminder" skips straight to feedback, and the reminder is never asked again
+        ctx, page, calls = make_context(browser, two, auto_sheets=True)
+        play_to_solution(page)
+        page.wait_for_selector("#reminder-panel:not([hidden])")
+        check("P23 first visit shows the I-already-have-one link", page.is_visible("#reminder-have-button") and "once" in page.inner_text("#reminder-note"))
+        page.click("#reminder-have-button")
+        page.wait_for_selector("#feedback-panel:not([hidden])")
+        check("P24 I already have one moves on to feedback", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "existing")
+        page.click(".sheet-close >> visible=true")
+        page.wait_for_selector("#share-panel:not([hidden])")
+        page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
+        page.reload()
+        play_to_solution(page)
+        page.wait_for_selector("#feedback-panel:not([hidden])")
+        check("P25 with a confirmed reminder the sequence starts at feedback", page.is_hidden("#reminder-panel"))
+        page.click("#sheet-dim", position={"x": 5, "y": 5})
+        page.wait_for_selector("#share-panel:not([hidden])")
+        check("P26 tapping outside also moves to the next sheet", True)
+        ctx.close()
+
+        # a failed feedback post shows an error and is not recorded as sent
+        ctx, page, calls = make_context(browser, two, storage={"brainArcadeReminderDone": "existing"}, auto_sheets=True)
+        page.route("**/rest/v1/puzzle_feedback", lambda r: r.fulfill(status=500, headers={"access-control-allow-origin": "*"}, body="") if r.request.method != "OPTIONS" else r.fulfill(status=200, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"}))
+        play_to_solution(page)
+        page.wait_for_selector("#feedback-panel:not([hidden])")
+        page.click('#feedback-panel .pill[data-value="too_hard"]')
+        page.click("#feedback-send-button")
+        page.wait_for_function("document.getElementById('feedback-status').textContent.length > 0")
+        check("P27 a failed send shows an error, stays open and can retry", "did not send" in page.inner_text("#feedback-status") and page.is_visible("#feedback-panel") and not page.is_disabled("#feedback-send-button") and page.evaluate("localStorage.getItem('brainArcadeFeedbackSent')") is None)
         ctx.close()
 
         browser.close()

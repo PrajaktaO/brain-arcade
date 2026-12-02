@@ -128,34 +128,12 @@
           <p id="did-you-know-text"></p>
         </div>
       </section>
-      <section id="reminder-panel" class="reminder-panel" aria-labelledby="reminder-heading" hidden>
-        <h3 id="reminder-heading">Never miss a puzzle</h3>
-        <div id="reminder-done" hidden>
-          <p id="reminder-done-text" class="share-note"></p>
-          <button id="reminder-change-button" class="text-button" type="button">Change the time</button>
-        </div>
-        <div id="reminder-form">
-          <p id="reminder-note" class="share-note">Pick a time and add a daily reminder to your phone's calendar. You only need to do this once, because it repeats every day.</p>
-          <div class="reminder-row">
-            <label for="reminder-time" class="reminder-label">Remind me at</label>
-            <input id="reminder-time" class="reminder-time" type="time" value="09:00" step="60">
-            <button id="reminder-button" class="primary-button" type="button">Add reminder</button>
-          </div>
-          <button id="reminder-have-button" class="text-button" type="button">I already have a reminder</button>
-        </div>
-        <p id="reminder-status" class="share-status" role="status" aria-live="polite"></p>
-      </section>
       <p id="challenge-result" class="challenge-result" role="status" hidden></p>
-      <section id="share-panel" class="share-panel" aria-labelledby="share-heading" hidden>
-        <h3 id="share-heading">Challenge a friend</h3>
-        <img id="share-image" class="share-image" alt="" hidden>
-        <p id="share-preview" hidden></p>
-        <p id="share-note" class="share-note">The link carries your result, so your friend can try to beat it.</p>
-        <div class="share-actions">
-          <button id="share-button" class="primary-button" type="button">Share</button>
-        </div>
-        <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
-      </section>
+      <div id="result-actions" class="result-actions">
+        <button id="open-share-button" class="primary-button" type="button">Challenge a friend</button>
+        <button id="open-feedback-button" class="secondary-button" type="button">Rate this puzzle</button>
+        <button id="open-reminder-button" class="secondary-button" type="button">Daily reminder</button>
+      </div>
       <div id="archive-nav" class="archive-nav" hidden>
         <button id="archive-nav-calendar" class="secondary-button" type="button">Play past puzzles</button>
         <button id="archive-nav-today" class="secondary-button" type="button" hidden>Today's puzzle</button>
@@ -167,5 +145,69 @@
       <p>Think curious. Think differently. 🎯</p>
     </footer>
   </main>
+  <div id="sheet-root" hidden>
+    <div id="sheet-dim" class="sheet-dim"></div>
+    <section id="reminder-panel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="reminder-heading" hidden>
+      <button class="sheet-close" type="button" aria-label="Close">&times;</button>
+      <h3 id="reminder-heading">Never miss a puzzle</h3>
+      <div id="reminder-done" hidden>
+        <p id="reminder-done-text" class="share-note"></p>
+        <button id="reminder-change-button" class="text-button" type="button">Change the time</button>
+      </div>
+      <div id="reminder-confirm" hidden>
+        <p class="share-note">Open the downloaded file to add it to your calendar. Did the reminder get added?</p>
+        <div class="sheet-actions">
+          <button id="reminder-confirm-button" class="primary-button" type="button">I've added it</button>
+          <button id="reminder-notyet-button" class="text-button" type="button">Not yet</button>
+        </div>
+      </div>
+      <div id="reminder-form">
+        <p id="reminder-note" class="share-note">Pick a time and add a daily reminder to your phone's calendar. You only need to do this once, because it repeats every day.</p>
+        <div class="reminder-row">
+          <label for="reminder-time" class="reminder-label">Remind me at</label>
+          <input id="reminder-time" class="reminder-time" type="time" value="09:00" step="60">
+          <button id="reminder-button" class="primary-button" type="button">Add reminder</button>
+        </div>
+        <button id="reminder-have-button" class="text-button" type="button">I already have a reminder</button>
+        <button id="reminder-notnow-button" class="text-button" type="button">Not now</button>
+      </div>
+      <p id="reminder-status" class="share-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="feedback-panel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="feedback-heading" hidden>
+      <button class="sheet-close" type="button" aria-label="Close">&times;</button>
+      <h3 id="feedback-heading">How was today's puzzle?</h3>
+      <p class="sheet-label" id="fb-difficulty-label">Difficulty</p>
+      <div class="pill-row" role="group" aria-labelledby="fb-difficulty-label">
+        <button class="pill" type="button" data-field="difficulty" data-value="too_easy" aria-pressed="false">Too easy</button>
+        <button class="pill" type="button" data-field="difficulty" data-value="just_right" aria-pressed="false">Just right</button>
+        <button class="pill" type="button" data-field="difficulty" data-value="too_hard" aria-pressed="false">Too hard</button>
+      </div>
+      <p class="sheet-label" id="fb-liked-label">Did you enjoy it?</p>
+      <div class="pill-row" role="group" aria-labelledby="fb-liked-label">
+        <button class="pill" type="button" data-field="liked" data-value="yes" aria-pressed="false">Yes</button>
+        <button class="pill" type="button" data-field="liked" data-value="no" aria-pressed="false">Not really</button>
+      </div>
+      <label for="feedback-comment" class="sheet-label">Anything to add? (optional)</label>
+      <textarea id="feedback-comment" class="feedback-comment" maxlength="500" rows="3"></textarea>
+      <div class="sheet-actions">
+        <button id="feedback-send-button" class="primary-button" type="button" disabled>Send</button>
+        <button id="feedback-notnow-button" class="text-button" type="button">Not now</button>
+      </div>
+      <p id="feedback-status" class="share-status" role="status" aria-live="polite"></p>
+    </section>
+
+      <section id="share-panel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-heading" hidden>
+        <button class="sheet-close" type="button" aria-label="Close">&times;</button>
+        <h3 id="share-heading">Challenge a friend</h3>
+        <img id="share-image" class="share-image" alt="" hidden>
+        <p id="share-preview" hidden></p>
+        <p id="share-note" class="share-note">The link carries your result, so your friend can try to beat it.</p>
+        <div class="share-actions">
+          <button id="share-button" class="primary-button" type="button">Share</button>
+        </div>
+        <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
+      </section>
+  </div>
 </body>
 </html>

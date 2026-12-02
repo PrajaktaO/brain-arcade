@@ -290,7 +290,8 @@ function renderCompletion(data) {
   $("archive-nav").hidden = !ARCHIVE_ENABLED;
   $("archive-nav-today").hidden = !archiveDate;
   $("archive-nav-calendar").textContent = archiveDate ? "Pick another puzzle" : "Play past puzzles";
-  $("reminder-panel").hidden = Boolean(archiveDate);
+  $("open-reminder-button").hidden = Boolean(archiveDate);
+  $("open-feedback-button").hidden = Boolean(archiveDate);
   $("closing-note").textContent = archiveDate
     ? "Past puzzles count towards your record, but never change today's streak or rankings."
     : "Thanks for playing Brain Arcade. See you for the next daily challenge!";
@@ -330,6 +331,8 @@ function renderCompletion(data) {
 
   renderShare(data);
   renderChallengeResult(data);
+  prepareFeedback(data);
+  startSheetSequence(data);
 }
 
 /*
@@ -897,7 +900,6 @@ function renderShare(data) {
   $("share-heading").textContent = shareResult.solved ? "Challenge a friend" : "Challenge a friend to try it";
 
   updateSharePreview();
-  panel.hidden = false;
 }
 
 async function copyToClipboard(text) {
@@ -1405,14 +1407,15 @@ function writeReminderDone(value) {
   try { localStorage.setItem(REMINDER_DONE_KEY, value); } catch (error) { /* optional */ }
 }
 
-// Show either the form (no reminder yet) or a short note (reminder already set).
-function renderReminderPanel(showForm = false) {
+// Reminder sheet states: "form" (pick a time), "confirm" (file downloaded, did it work?), "done" (reminder confirmed).
+function renderReminderPanel(mode) {
   const done = readReminderDone();
-  const hasReminder = Boolean(done) && !showForm;
-  $("reminder-done").hidden = !hasReminder;
-  $("reminder-form").hidden = hasReminder;
-  $("reminder-heading").textContent = hasReminder ? "Your daily reminder is on" : "Never miss a puzzle";
-  if (hasReminder) {
+  const state = mode || (done ? "done" : "form");
+  $("reminder-done").hidden = state !== "done";
+  $("reminder-confirm").hidden = state !== "confirm";
+  $("reminder-form").hidden = state !== "form";
+  $("reminder-heading").textContent = state === "done" ? "Your daily reminder is on" : "Never miss a puzzle";
+  if (state === "done") {
     $("reminder-done-text").textContent = REMINDER_TIME_RE.test(done)
       ? `You set it for ${done}. It repeats every day, so you do not need to add it again.`
       : "You already have a daily reminder, and it repeats every day. You do not need to add it again.";
@@ -1435,7 +1438,7 @@ function addDailyReminder() {
     return;
   }
   try { localStorage.setItem(REMINDER_TIME_KEY, timeValue); } catch (error) { /* optional */ }
-  writeReminderDone(timeValue);
+  pendingReminderTime = timeValue;
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -1444,17 +1447,23 @@ function addDailyReminder() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-  status.textContent = "Open the downloaded file to add it to your calendar.";
-  status.className = "share-status";
-  renderReminderPanel();
+  status.textContent = "";
+  renderReminderPanel("confirm");
   trackAnalytics("reminder_added", { game_name: "Brain Arcade", method: "calendar_file", reminder_time: timeValue });
+}
+
+// The reminder only counts once the player says it is in their calendar.
+function confirmReminder() {
+  writeReminderDone(pendingReminderTime || $("reminder-time").value);
+  trackAnalytics("reminder_confirmed", { game_name: "Brain Arcade", reminder_time: pendingReminderTime || $("reminder-time").value });
+  closeSheet(true);
 }
 
 function markReminderExisting() {
   writeReminderDone("existing");
   $("reminder-status").textContent = "";
-  renderReminderPanel();
   trackAnalytics("reminder_already_set", { game_name: "Brain Arcade" });
+  closeSheet(true);
 }
 
 function initReminder() {
@@ -1464,11 +1473,184 @@ function initReminder() {
   } catch (error) { /* optional */ }
   $("reminder-button").addEventListener("click", addDailyReminder);
   $("reminder-have-button").addEventListener("click", markReminderExisting);
+  $("reminder-confirm-button").addEventListener("click", confirmReminder);
+  $("reminder-notyet-button").addEventListener("click", () => closeSheet(true));
+  $("reminder-notnow-button").addEventListener("click", () => closeSheet(true));
   $("reminder-change-button").addEventListener("click", () => {
     $("reminder-status").textContent = "";
-    renderReminderPanel(true);
+    renderReminderPanel("form");
   });
   renderReminderPanel();
+}
+
+// ----- Bottom sheets: reminder, feedback, share -----
+const SHEETS_DONE_KEY = "brainArcadeSheetsDone";
+const FEEDBACK_SENT_KEY = "brainArcadeFeedbackSent";
+let pendingReminderTime = "";
+let sheetQueue = [];
+let currentSheet = null;
+let sheetOpener = null;
+let sheetTimer = null;
+let feedbackState = { puzzleDate: "", solved: false, difficulty: "", liked: "" };
+
+function readList(key) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch (error) { return []; }
+}
+
+function addToList(key, value) {
+  try {
+    const list = readList(key);
+    if (!list.includes(value)) localStorage.setItem(key, JSON.stringify([...list, value].slice(-400)));
+  } catch (error) { /* optional */ }
+}
+
+function sheetFocusables(panel) {
+  return [...panel.querySelectorAll("button, input, textarea, [href]")].filter((el) => !el.disabled && el.offsetParent !== null);
+}
+
+function openSheet(id, fromQueue = false) {
+  if (!fromQueue) {
+    sheetQueue = [];
+    clearTimeout(sheetTimer);
+  }
+  if (currentSheet) hideCurrentSheet();
+  const panel = $(id);
+  if (id === "reminder-panel") {
+    $("reminder-status").textContent = "";
+    renderReminderPanel();
+  }
+  if (!sheetOpener) sheetOpener = document.activeElement;
+  $("sheet-root").hidden = false;
+  panel.hidden = false;
+  currentSheet = id;
+  document.body.classList.add("sheet-open");
+  trackAnalytics("popup_shown", { game_name: "Brain Arcade", popup: id.replace("-panel", ""), auto: fromQueue });
+  const first = sheetFocusables(panel).find((el) => !el.classList.contains("sheet-close")) || panel.querySelector(".sheet-close");
+  if (first) first.focus();
+}
+
+function hideCurrentSheet() {
+  if (!currentSheet) return;
+  $(currentSheet).hidden = true;
+  currentSheet = null;
+}
+
+function closeSheet(advance = false) {
+  if (!currentSheet) return;
+  hideCurrentSheet();
+  if (advance && sheetQueue.length) {
+    openSheet(sheetQueue.shift(), true);
+    return;
+  }
+  sheetQueue = [];
+  $("sheet-root").hidden = true;
+  document.body.classList.remove("sheet-open");
+  const opener = sheetOpener;
+  sheetOpener = null;
+  if (opener && typeof opener.focus === "function" && document.contains(opener)) opener.focus();
+}
+
+// Runs once per puzzle date: reminder (until confirmed), then feedback, then share.
+function startSheetSequence(data) {
+  clearTimeout(sheetTimer);
+  if (archiveDate || !data || !data.puzzleDate) return;
+  if (readList(SHEETS_DONE_KEY).includes(data.puzzleDate)) return;
+  addToList(SHEETS_DONE_KEY, data.puzzleDate);
+  const queue = [];
+  if (!readReminderDone()) queue.push("reminder-panel");
+  if (!readList(FEEDBACK_SENT_KEY).includes(data.puzzleDate)) queue.push("feedback-panel");
+  queue.push("share-panel");
+  sheetTimer = setTimeout(() => {
+    if (currentSheet) return;
+    sheetQueue = queue;
+    openSheet(sheetQueue.shift(), true);
+  }, 1200);
+}
+
+function prepareFeedback(data) {
+  feedbackState = { puzzleDate: data.puzzleDate, solved: Boolean(data.solved), difficulty: "", liked: "" };
+  document.querySelectorAll("#feedback-panel .pill").forEach((pill) => pill.setAttribute("aria-pressed", "false"));
+  $("feedback-comment").value = "";
+  $("feedback-status").textContent = "";
+  $("feedback-send-button").disabled = true;
+  $("feedback-heading").textContent = archiveDate ? "How was this puzzle?" : "How was today's puzzle?";
+}
+
+async function sendFeedback() {
+  const button = $("feedback-send-button");
+  const status = $("feedback-status");
+  button.disabled = true;
+  const comment = $("feedback-comment").value.trim().slice(0, 500);
+  const body = {
+    puzzle_date: feedbackState.puzzleDate,
+    session_id: sessionId || null,
+    solved: feedbackState.solved,
+    difficulty: feedbackState.difficulty || null,
+    liked: feedbackState.liked ? feedbackState.liked === "yes" : null,
+    comment: comment || null
+  };
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/puzzle_feedback`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(body)
+    });
+    if (!response.ok) throw new Error(`Feedback failed: ${response.status}`);
+    addToList(FEEDBACK_SENT_KEY, feedbackState.puzzleDate);
+    trackAnalytics("feedback_submitted", {
+      game_name: "Brain Arcade",
+      difficulty: body.difficulty || "none",
+      liked: body.liked === null ? "none" : body.liked,
+      has_comment: Boolean(comment)
+    });
+    status.textContent = "Thank you for the feedback!";
+    status.className = "share-status";
+    setTimeout(() => { if (currentSheet === "feedback-panel") closeSheet(true); }, 900);
+  } catch (error) {
+    status.textContent = "Sorry, that did not send. Please try again.";
+    status.className = "share-status error";
+    button.disabled = false;
+  }
+}
+
+function initSheets() {
+  $("open-share-button").addEventListener("click", () => openSheet("share-panel"));
+  $("open-feedback-button").addEventListener("click", () => openSheet("feedback-panel"));
+  $("open-reminder-button").addEventListener("click", () => openSheet("reminder-panel"));
+  $("sheet-dim").addEventListener("click", () => closeSheet(true));
+  document.querySelectorAll(".sheet-close").forEach((button) => button.addEventListener("click", () => closeSheet(true)));
+  $("feedback-notnow-button").addEventListener("click", () => closeSheet(true));
+  $("feedback-send-button").addEventListener("click", sendFeedback);
+  document.querySelectorAll("#feedback-panel .pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const field = pill.dataset.field;
+      feedbackState[field] = pill.dataset.value;
+      document.querySelectorAll(`#feedback-panel .pill[data-field="${field}"]`).forEach((p) => {
+        p.setAttribute("aria-pressed", String(p === pill));
+      });
+      $("feedback-send-button").disabled = false;
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!currentSheet) return;
+    if (event.key === "Escape") {
+      closeSheet(true);
+    } else if (event.key === "Tab") {
+      const items = sheetFocusables($(currentSheet));
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
 }
 
 if ($("archive-open-button")) $("archive-open-button").addEventListener("click", () => openArchive());
@@ -1508,5 +1690,6 @@ $("did-you-know-button").addEventListener("click", () => {
 if ($("archive-open-button")) $("archive-open-button").hidden = !ARCHIVE_ENABLED;
 
 initReminder();
+initSheets();
 renderChallengeBanner();
 $("start-button").textContent = startButtonLabel();
