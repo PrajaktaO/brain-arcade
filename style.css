@@ -1090,3 +1090,30 @@ body.sheet-open {
 .icon-pill[aria-pressed="true"] .thumb {
   fill: currentColor;
 }
+
+.icon-pill[aria-pressed="true"][data-liked="yes"] {
+  border-color: #1f9d55;
+  background: #1f9d55;
+  color: #fff;
+}
+
+.icon-pill[aria-pressed="true"][data-liked="no"] {
+  border-color: #d64545;
+  background: #d64545;
+  color: #fff;
+}
+
+.rating-collapsed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rating-collapsed .rating-heading {
+  margin: 0;
+}
+
+.rating-collapsed .text-button {
+  margin-top: 0;
+}

@@ -1594,6 +1594,26 @@ function saveRatingLocal() {
   } catch (error) { /* optional */ }
 }
 
+let ratingCollapseTimer = null;
+
+// A rating is complete once they said Liked it, or Not for me plus a reason.
+function ratingComplete() {
+  return ratingState.liked === true || (ratingState.liked === false && Boolean(ratingState.reason));
+}
+
+function setRatingCollapsed(collapsed) {
+  clearTimeout(ratingCollapseTimer);
+  $("rating-body").hidden = collapsed;
+  $("rating-collapsed").hidden = !collapsed;
+}
+
+// Close the card shortly after the last answer, unless they are still adding to it.
+function scheduleRatingCollapse(delay = 1200) {
+  clearTimeout(ratingCollapseTimer);
+  if (!ratingComplete()) return;
+  ratingCollapseTimer = setTimeout(() => setRatingCollapsed(true), delay);
+}
+
 function renderRatingBox() {
   const liked = ratingState.liked;
   document.querySelectorAll("#rating-box [data-liked]").forEach((pill) => {
@@ -1620,6 +1640,7 @@ function prepareRating(data) {
   $("rating-status").textContent = "";
   $("rating-status").className = "share-status";
   renderRatingBox();
+  setRatingCollapsed(ratingComplete());
 }
 
 async function sendRating(source) {
@@ -1656,6 +1677,7 @@ async function sendRating(source) {
     status.textContent = source === "comment" ? "Thank you. We read every comment." : "Thanks for the feedback!";
     if (source === "comment") $("rating-more").hidden = true;
     renderRatingBox();
+    scheduleRatingCollapse(source === "comment" ? 1500 : 1200);
   } catch (error) {
     status.className = "share-status error";
     status.textContent = "Sorry, that did not send. Please tap again.";
@@ -1678,7 +1700,12 @@ function initRating() {
       sendRating("reason");
     });
   });
+  $("rating-change-button").addEventListener("click", () => {
+    $("rating-status").textContent = "";
+    setRatingCollapsed(false);
+  });
   $("rating-more-button").addEventListener("click", () => {
+    clearTimeout(ratingCollapseTimer);
     $("rating-more").hidden = false;
     $("rating-more-button").hidden = true;
     $("rating-comment").focus();

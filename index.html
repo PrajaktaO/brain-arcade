@@ -130,29 +130,35 @@
       </section>
       <p id="challenge-result" class="challenge-result" role="status" hidden></p>
       <section id="rating-box" class="rating-box" aria-labelledby="rating-heading">
-        <p id="rating-heading" class="rating-heading">Did you enjoy this puzzle?</p>
-        <div class="pill-row">
-          <button class="pill icon-pill" type="button" data-liked="yes" aria-pressed="false" aria-label="Liked it" title="Liked it"><svg class="thumb" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11H7zM7 11l3.8-7.2c1.5-.2 2.7.9 2.7 2.4V9h5a2 2 0 0 1 2 2.3l-1.1 6.8a2 2 0 0 1-2 1.9H7"/></svg></button>
-          <button class="pill icon-pill" type="button" data-liked="no" aria-pressed="false" aria-label="Not for me" title="Not for me"><svg class="thumb thumb-down" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11H7zM7 11l3.8-7.2c1.5-.2 2.7.9 2.7 2.4V9h5a2 2 0 0 1 2 2.3l-1.1 6.8a2 2 0 0 1-2 1.9H7"/></svg></button>
-        </div>
-        <div id="rating-reasons" hidden>
-          <p class="sheet-label">What was off?</p>
+        <div id="rating-body">
+          <p id="rating-heading" class="rating-heading">Did you enjoy this puzzle?</p>
           <div class="pill-row">
-            <button class="pill" type="button" data-reason="too_easy" aria-pressed="false">Too easy</button>
-            <button class="pill" type="button" data-reason="too_hard" aria-pressed="false">Too hard</button>
-            <button class="pill" type="button" data-reason="confusing" aria-pressed="false">The question was confusing</button>
-            <button class="pill" type="button" data-reason="unclear_answer" aria-pressed="false">The answer felt unfair or unclear</button>
-            <button class="pill" type="button" data-reason="other" aria-pressed="false">Something else</button>
+            <button class="pill icon-pill" type="button" data-liked="yes" aria-pressed="false" aria-label="Liked it" title="Liked it"><svg class="thumb" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11H7zM7 11l3.8-7.2c1.5-.2 2.7.9 2.7 2.4V9h5a2 2 0 0 1 2 2.3l-1.1 6.8a2 2 0 0 1-2 1.9H7"/></svg></button>
+            <button class="pill icon-pill" type="button" data-liked="no" aria-pressed="false" aria-label="Not for me" title="Not for me"><svg class="thumb thumb-down" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11H7zM7 11l3.8-7.2c1.5-.2 2.7.9 2.7 2.4V9h5a2 2 0 0 1 2 2.3l-1.1 6.8a2 2 0 0 1-2 1.9H7"/></svg></button>
           </div>
+          <div id="rating-reasons" hidden>
+            <p class="sheet-label">What was off?</p>
+            <div class="pill-row">
+              <button class="pill" type="button" data-reason="too_easy" aria-pressed="false">Too easy</button>
+              <button class="pill" type="button" data-reason="too_hard" aria-pressed="false">Too hard</button>
+              <button class="pill" type="button" data-reason="confusing" aria-pressed="false">The question was confusing</button>
+              <button class="pill" type="button" data-reason="unclear_answer" aria-pressed="false">The answer felt unfair or unclear</button>
+              <button class="pill" type="button" data-reason="other" aria-pressed="false">Something else</button>
+            </div>
+          </div>
+          <button id="rating-more-button" class="text-button" type="button" hidden>Tell us more</button>
+          <div id="rating-more" hidden>
+            <label for="rating-comment" class="sheet-label">Tell us more (optional)</label>
+            <textarea id="rating-comment" class="feedback-comment" maxlength="500" rows="3"></textarea>
+            <p class="share-note">Please don't include personal details.</p>
+            <button id="rating-send-button" class="primary-button" type="button">Send</button>
+          </div>
+          <p id="rating-status" class="share-status" role="status" aria-live="polite"></p>
         </div>
-        <button id="rating-more-button" class="text-button" type="button" hidden>Tell us more</button>
-        <div id="rating-more" hidden>
-          <label for="rating-comment" class="sheet-label">Tell us more (optional)</label>
-          <textarea id="rating-comment" class="feedback-comment" maxlength="500" rows="3"></textarea>
-          <p class="share-note">Please don't include personal details.</p>
-          <button id="rating-send-button" class="primary-button" type="button">Send</button>
+        <div id="rating-collapsed" class="rating-collapsed" hidden>
+          <p id="rating-thanks" class="rating-heading" role="status">Thanks for your feedback!</p>
+          <button id="rating-change-button" class="text-button" type="button">Change</button>
         </div>
-        <p id="rating-status" class="share-status" role="status" aria-live="polite"></p>
       </section>
       <div id="result-actions" class="result-actions">
         <button id="open-share-button" class="primary-button" type="button">Challenge a friend</button>
