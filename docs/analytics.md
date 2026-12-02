@@ -75,9 +75,25 @@ Planned for the archive (not built yet): `archive_opened`, `archive_day_selected
 - Reports (not Realtime) can run several hours late. Small numbers swing widely; judge by the week.
 
 ## reminder_added
-Fired when a player taps "Add reminder" on the result page and a calendar file is downloaded.
+Fired when a player taps "Add reminder" in the reminder popup and a calendar file is downloaded. It does not mean the reminder is in their calendar; see reminder_confirmed.
 Parameters: game_name, method (calendar_file), reminder_time (HH:MM, the player's local time).
 
 ## reminder_already_set
-Fired when a player taps "I already have a reminder" on the result page. The panel then shows a short note instead of the form.
+Fired when a player taps "I already have a reminder" in the reminder popup. The popup then closes and the reminder is never offered again automatically.
 Parameters: game_name.
+
+## reminder_confirmed
+Fired when a player taps "I've added it" after downloading the calendar file. Only then is the reminder counted as set and the popup stops appearing.
+Parameters: game_name, reminder_time (HH:MM).
+
+## rating_submitted
+Fired when a player taps a rating button under the answer ("Liked it", "Not for me", a reason, or sends a comment). The comment text is never sent to GA; it is stored only in the `puzzle_feedback` table. Each tap saves a new row; for a player and puzzle the latest row counts.
+Parameters: game_name, liked (true or false), reason (too_easy, too_hard, confusing, unclear_answer, other, none), has_comment (true or false), source (liked, reason, comment).
+
+## survey_submitted
+Fired when the one-time survey (shown the visit after a player's third solved puzzle) closes with at least one answer. The text answer is never sent to GA; it is stored only in `survey_responses`.
+Parameters: game_name, found_via (friend, social, search, other, none), difficulty (too_easy, about_right, too_hard, none), reasons_count, has_suggestion.
+
+## popup_shown
+Fired each time a result-page popup opens. Compare it with `reminder_confirmed` and `feedback_submitted` to see how many players act on each popup.
+Parameters: game_name, popup (reminder, survey, share), auto (true when it opened as part of the automatic sequence, false when the player tapped a button).

@@ -290,7 +290,7 @@ function renderCompletion(data) {
   $("archive-nav").hidden = !ARCHIVE_ENABLED;
   $("archive-nav-today").hidden = !archiveDate;
   $("archive-nav-calendar").textContent = archiveDate ? "Pick another puzzle" : "Play past puzzles";
-  $("reminder-panel").hidden = Boolean(archiveDate);
+  $("open-reminder-button").hidden = Boolean(archiveDate);
   $("closing-note").textContent = archiveDate
     ? "Past puzzles count towards your record, but never change today's streak or rankings."
     : "Thanks for playing Brain Arcade. See you for the next daily challenge!";
@@ -330,6 +330,9 @@ function renderCompletion(data) {
 
   renderShare(data);
   renderChallengeResult(data);
+  prepareRating(data);
+  recordSolvedDate(data);
+  startSheetSequence(data);
 }
 
 /*
@@ -897,7 +900,6 @@ function renderShare(data) {
   $("share-heading").textContent = shareResult.solved ? "Challenge a friend" : "Challenge a friend to try it";
 
   updateSharePreview();
-  panel.hidden = false;
 }
 
 async function copyToClipboard(text) {
@@ -1405,14 +1407,15 @@ function writeReminderDone(value) {
   try { localStorage.setItem(REMINDER_DONE_KEY, value); } catch (error) { /* optional */ }
 }
 
-// Show either the form (no reminder yet) or a short note (reminder already set).
-function renderReminderPanel(showForm = false) {
+// Reminder sheet states: "form" (pick a time), "confirm" (file downloaded, did it work?), "done" (reminder confirmed).
+function renderReminderPanel(mode) {
   const done = readReminderDone();
-  const hasReminder = Boolean(done) && !showForm;
-  $("reminder-done").hidden = !hasReminder;
-  $("reminder-form").hidden = hasReminder;
-  $("reminder-heading").textContent = hasReminder ? "Your daily reminder is on" : "Never miss a puzzle";
-  if (hasReminder) {
+  const state = mode || (done ? "done" : "form");
+  $("reminder-done").hidden = state !== "done";
+  $("reminder-confirm").hidden = state !== "confirm";
+  $("reminder-form").hidden = state !== "form";
+  $("reminder-heading").textContent = state === "done" ? "Your daily reminder is on" : "Never miss a puzzle";
+  if (state === "done") {
     $("reminder-done-text").textContent = REMINDER_TIME_RE.test(done)
       ? `You set it for ${done}. It repeats every day, so you do not need to add it again.`
       : "You already have a daily reminder, and it repeats every day. You do not need to add it again.";
@@ -1435,7 +1438,7 @@ function addDailyReminder() {
     return;
   }
   try { localStorage.setItem(REMINDER_TIME_KEY, timeValue); } catch (error) { /* optional */ }
-  writeReminderDone(timeValue);
+  pendingReminderTime = timeValue;
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -1444,17 +1447,23 @@ function addDailyReminder() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-  status.textContent = "Open the downloaded file to add it to your calendar.";
-  status.className = "share-status";
-  renderReminderPanel();
+  status.textContent = "";
+  renderReminderPanel("confirm");
   trackAnalytics("reminder_added", { game_name: "Brain Arcade", method: "calendar_file", reminder_time: timeValue });
+}
+
+// The reminder only counts once the player says it is in their calendar.
+function confirmReminder() {
+  writeReminderDone(pendingReminderTime || $("reminder-time").value);
+  trackAnalytics("reminder_confirmed", { game_name: "Brain Arcade", reminder_time: pendingReminderTime || $("reminder-time").value });
+  closeSheet(true);
 }
 
 function markReminderExisting() {
   writeReminderDone("existing");
   $("reminder-status").textContent = "";
-  renderReminderPanel();
   trackAnalytics("reminder_already_set", { game_name: "Brain Arcade" });
+  closeSheet(true);
 }
 
 function initReminder() {
@@ -1464,11 +1473,378 @@ function initReminder() {
   } catch (error) { /* optional */ }
   $("reminder-button").addEventListener("click", addDailyReminder);
   $("reminder-have-button").addEventListener("click", markReminderExisting);
+  $("reminder-confirm-button").addEventListener("click", confirmReminder);
+  $("reminder-notyet-button").addEventListener("click", () => closeSheet(true));
+  $("reminder-notnow-button").addEventListener("click", () => closeSheet(true));
   $("reminder-change-button").addEventListener("click", () => {
     $("reminder-status").textContent = "";
-    renderReminderPanel(true);
+    renderReminderPanel("form");
   });
   renderReminderPanel();
+}
+
+// ----- Bottom sheets: reminder, feedback, share -----
+const SHEETS_DONE_KEY = "brainArcadeSheetsDone";
+let pendingReminderTime = "";
+let sheetQueue = [];
+let currentSheet = null;
+let sheetOpener = null;
+let sheetTimer = null;
+
+function readList(key) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch (error) { return []; }
+}
+
+function addToList(key, value) {
+  try {
+    const list = readList(key);
+    if (!list.includes(value)) localStorage.setItem(key, JSON.stringify([...list, value].slice(-400)));
+  } catch (error) { /* optional */ }
+}
+
+function sheetFocusables(panel) {
+  return [...panel.querySelectorAll("button, input, textarea, [href]")].filter((el) => !el.disabled && el.offsetParent !== null);
+}
+
+function openSheet(id, fromQueue = false) {
+  if (!fromQueue) {
+    sheetQueue = [];
+    clearTimeout(sheetTimer);
+  }
+  if (currentSheet) hideCurrentSheet();
+  const panel = $(id);
+  if (id === "reminder-panel") {
+    $("reminder-status").textContent = "";
+    renderReminderPanel();
+  }
+  if (id === "survey-panel") openSurvey();
+  if (!sheetOpener) sheetOpener = document.activeElement;
+  $("sheet-root").hidden = false;
+  panel.hidden = false;
+  currentSheet = id;
+  document.body.classList.add("sheet-open");
+  trackAnalytics("popup_shown", { game_name: "Brain Arcade", popup: id.replace("-panel", ""), auto: fromQueue });
+  const first = sheetFocusables(panel).find((el) => !el.classList.contains("sheet-close")) || panel.querySelector(".sheet-close");
+  if (first) first.focus();
+}
+
+function hideCurrentSheet() {
+  if (!currentSheet) return;
+  const closing = currentSheet;
+  $(currentSheet).hidden = true;
+  currentSheet = null;
+  if (closing === "survey-panel") finishSurvey();
+}
+
+function closeSheet(advance = false) {
+  if (!currentSheet) return;
+  hideCurrentSheet();
+  if (advance && sheetQueue.length) {
+    openSheet(sheetQueue.shift(), true);
+    return;
+  }
+  sheetQueue = [];
+  $("sheet-root").hidden = true;
+  document.body.classList.remove("sheet-open");
+  const opener = sheetOpener;
+  sheetOpener = null;
+  if (opener && typeof opener.focus === "function" && document.contains(opener)) opener.focus();
+}
+
+// Runs once per puzzle date: reminder (until confirmed), then feedback, then share.
+function startSheetSequence(data) {
+  clearTimeout(sheetTimer);
+  if (archiveDate || !data || !data.puzzleDate) return;
+  if (readList(SHEETS_DONE_KEY).includes(data.puzzleDate)) return;
+  addToList(SHEETS_DONE_KEY, data.puzzleDate);
+  const queue = [];
+  if (!readReminderDone()) queue.push("reminder-panel");
+  if (surveyEligible(data.puzzleDate)) queue.push("survey-panel");
+  queue.push("share-panel");
+  sheetTimer = setTimeout(() => {
+    if (currentSheet) return;
+    sheetQueue = queue;
+    openSheet(sheetQueue.shift(), true);
+  }, 1200);
+}
+
+// ----- One-tap rating on the result page -----
+// Each tap saves a full new row (liked, reason, comment); the latest row for a player and puzzle is the one that counts.
+const RATINGS_KEY = "brainArcadeRatings";
+let ratingState = { puzzleDate: "", solved: false, liked: null, reason: "", comment: "" };
+
+function readRatings() {
+  try {
+    const map = JSON.parse(localStorage.getItem(RATINGS_KEY) || "{}");
+    return map && typeof map === "object" ? map : {};
+  } catch (error) { return {}; }
+}
+
+function saveRatingLocal() {
+  try {
+    const map = readRatings();
+    map[ratingState.puzzleDate] = { liked: ratingState.liked, reason: ratingState.reason };
+    const keys = Object.keys(map).sort().slice(-400);
+    const trimmed = {};
+    keys.forEach((k) => { trimmed[k] = map[k]; });
+    localStorage.setItem(RATINGS_KEY, JSON.stringify(trimmed));
+  } catch (error) { /* optional */ }
+}
+
+let ratingCollapseTimer = null;
+
+// A rating is complete once they said Liked it, or Not for me plus a reason.
+function ratingComplete() {
+  return ratingState.liked === true || (ratingState.liked === false && Boolean(ratingState.reason));
+}
+
+function setRatingCollapsed(collapsed) {
+  clearTimeout(ratingCollapseTimer);
+  $("rating-body").hidden = collapsed;
+  $("rating-collapsed").hidden = !collapsed;
+}
+
+// Close the card shortly after the last answer, unless they are still adding to it.
+function scheduleRatingCollapse(delay = 1200) {
+  clearTimeout(ratingCollapseTimer);
+  if (!ratingComplete()) return;
+  ratingCollapseTimer = setTimeout(() => setRatingCollapsed(true), delay);
+}
+
+function renderRatingBox() {
+  const liked = ratingState.liked;
+  document.querySelectorAll("#rating-box [data-liked]").forEach((pill) => {
+    pill.setAttribute("aria-pressed", String(liked !== null && pill.dataset.liked === (liked ? "yes" : "no")));
+  });
+  document.querySelectorAll("#rating-box [data-reason]").forEach((pill) => {
+    pill.setAttribute("aria-pressed", String(pill.dataset.reason === ratingState.reason));
+  });
+  $("rating-reasons").hidden = liked !== false;
+  $("rating-more-button").hidden = liked === null || !$("rating-more").hidden;
+}
+
+function prepareRating(data) {
+  const saved = readRatings()[data.puzzleDate] || {};
+  ratingState = {
+    puzzleDate: data.puzzleDate,
+    solved: Boolean(data.solved),
+    liked: typeof saved.liked === "boolean" ? saved.liked : null,
+    reason: saved.reason || "",
+    comment: ""
+  };
+  $("rating-comment").value = "";
+  $("rating-more").hidden = true;
+  $("rating-status").textContent = "";
+  $("rating-status").className = "share-status";
+  renderRatingBox();
+  setRatingCollapsed(ratingComplete());
+}
+
+async function sendRating(source) {
+  const status = $("rating-status");
+  const comment = $("rating-comment").value.trim().slice(0, 500);
+  const body = {
+    puzzle_date: ratingState.puzzleDate,
+    session_id: sessionId || null,
+    solved: ratingState.solved,
+    liked: ratingState.liked,
+    reason: ratingState.reason || null,
+    comment: comment || null
+  };
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/puzzle_feedback`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(body)
+    });
+    if (!response.ok) throw new Error(`Rating failed: ${response.status}`);
+    saveRatingLocal();
+    trackAnalytics("rating_submitted", {
+      game_name: "Brain Arcade",
+      liked: body.liked,
+      reason: body.reason || "none",
+      has_comment: Boolean(comment),
+      source
+    });
+    status.className = "share-status";
+    status.textContent = source === "comment" ? "Thank you. We read every comment." : "Thanks for the feedback!";
+    if (source === "comment") $("rating-more").hidden = true;
+    renderRatingBox();
+    scheduleRatingCollapse(source === "comment" ? 1500 : 1200);
+  } catch (error) {
+    status.className = "share-status error";
+    status.textContent = "Sorry, that did not send. Please tap again.";
+  }
+}
+
+function initRating() {
+  document.querySelectorAll("#rating-box [data-liked]").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      ratingState.liked = pill.dataset.liked === "yes";
+      if (ratingState.liked) ratingState.reason = "";
+      renderRatingBox();
+      sendRating("liked");
+    });
+  });
+  document.querySelectorAll("#rating-box [data-reason]").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      ratingState.reason = pill.dataset.reason;
+      renderRatingBox();
+      sendRating("reason");
+    });
+  });
+  $("rating-change-button").addEventListener("click", () => {
+    $("rating-status").textContent = "";
+    setRatingCollapsed(false);
+  });
+  $("rating-more-button").addEventListener("click", () => {
+    clearTimeout(ratingCollapseTimer);
+    $("rating-more").hidden = false;
+    $("rating-more-button").hidden = true;
+    $("rating-comment").focus();
+  });
+  $("rating-send-button").addEventListener("click", () => {
+    if (ratingState.liked === null) {
+      $("rating-status").className = "share-status error";
+      $("rating-status").textContent = "Please pick Liked it or Not for me first.";
+      return;
+    }
+    sendRating("comment");
+  });
+}
+
+// ----- One-time survey, the visit after the third solved puzzle -----
+const SOLVED_DATES_KEY = "brainArcadeSolvedDates";
+const SURVEY_DONE_KEY = "brainArcadeSurveyDone";
+const SURVEY_STEPS = 4;
+let surveyStep = 0;
+let surveySent = false;
+
+function recordSolvedDate(data) {
+  if (archiveDate || !data || !data.solved || !data.puzzleDate) return;
+  try {
+    const list = readList(SOLVED_DATES_KEY);
+    if (!list.includes(data.puzzleDate)) localStorage.setItem(SOLVED_DATES_KEY, JSON.stringify([...list, data.puzzleDate].sort().slice(-60)));
+  } catch (error) { /* optional */ }
+}
+
+function surveyEligible(puzzleDate) {
+  try {
+    if (localStorage.getItem(SURVEY_DONE_KEY)) return false;
+  } catch (error) { return false; }
+  const solved = readList(SOLVED_DATES_KEY);
+  // The third solve must be on an earlier day, so the survey never lands on the day of that solve.
+  return solved.length >= 3 && solved[2] < puzzleDate;
+}
+
+function renderSurveyStep() {
+  document.querySelectorAll("#survey-panel .survey-step").forEach((el) => { el.hidden = Number(el.dataset.step) !== surveyStep; });
+  $("survey-progress").textContent = `Question ${surveyStep + 1} of ${SURVEY_STEPS}`;
+  const last = surveyStep === SURVEY_STEPS - 1;
+  $("survey-next-button").textContent = last ? "Send" : "Next";
+  $("survey-next-button").disabled = !surveyStepAnswered();
+  $("survey-skip-button").textContent = last ? "Skip and finish" : "Skip";
+}
+
+function surveyStepAnswered() {
+  if (surveyStep === SURVEY_STEPS - 1) return $("survey-suggestion").value.trim().length > 0;
+  return Boolean(document.querySelector(`#survey-panel [data-step="${surveyStep}"] .pill[aria-pressed="true"]`));
+}
+
+function surveyAnswers() {
+  const one = (step) => {
+    const el = document.querySelector(`#survey-panel [data-step="${step}"] .pill[aria-pressed="true"]`);
+    return el ? el.dataset.value : null;
+  };
+  const many = [...document.querySelectorAll('#survey-panel [data-step="1"] .pill[aria-pressed="true"]')].map((el) => el.dataset.value);
+  const suggestion = $("survey-suggestion").value.trim().slice(0, 500);
+  return { found_via: one(0), reasons: many, difficulty: one(2), suggestion: suggestion || null };
+}
+
+function openSurvey() {
+  surveyStep = 0;
+  surveySent = false;
+  document.querySelectorAll("#survey-panel .pill").forEach((p) => p.setAttribute("aria-pressed", "false"));
+  $("survey-suggestion").value = "";
+  $("survey-status").textContent = "";
+  renderSurveyStep();
+  try { localStorage.setItem(SURVEY_DONE_KEY, "1"); } catch (error) { /* optional */ }
+}
+
+// Called when the survey sheet closes, however it closes. Sends whatever was answered, once.
+async function finishSurvey() {
+  if (surveySent) return;
+  surveySent = true;
+  const answers = surveyAnswers();
+  if (!answers.found_via && !answers.reasons.length && !answers.difficulty && !answers.suggestion) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/survey_responses`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({ session_id: sessionId || null, ...answers })
+    });
+    trackAnalytics("survey_submitted", {
+      game_name: "Brain Arcade",
+      found_via: answers.found_via || "none",
+      difficulty: answers.difficulty || "none",
+      reasons_count: answers.reasons.length,
+      has_suggestion: Boolean(answers.suggestion)
+    });
+  } catch (error) { /* the survey is shown once; a lost answer is acceptable */ }
+}
+
+function surveyAdvance() {
+  if (surveyStep >= SURVEY_STEPS - 1) {
+    closeSheet(true);
+    return;
+  }
+  surveyStep += 1;
+  renderSurveyStep();
+}
+
+function initSheets() {
+  $("open-share-button").addEventListener("click", () => openSheet("share-panel"));
+  $("open-reminder-button").addEventListener("click", () => openSheet("reminder-panel"));
+  $("sheet-dim").addEventListener("click", () => closeSheet(true));
+  document.querySelectorAll(".sheet-close").forEach((button) => button.addEventListener("click", () => closeSheet(true)));
+  initRating();
+  document.querySelectorAll("#survey-panel .pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      if (surveyStep === 1) {
+        pill.setAttribute("aria-pressed", String(pill.getAttribute("aria-pressed") !== "true"));
+      } else {
+        document.querySelectorAll(`#survey-panel [data-step="${surveyStep}"] .pill`).forEach((p) => p.setAttribute("aria-pressed", String(p === pill)));
+      }
+      renderSurveyStep();
+    });
+  });
+  $("survey-suggestion").addEventListener("input", renderSurveyStep);
+  $("survey-next-button").addEventListener("click", surveyAdvance);
+  $("survey-skip-button").addEventListener("click", surveyAdvance);
+  document.addEventListener("keydown", (event) => {
+    if (!currentSheet) return;
+    if (event.key === "Escape") {
+      closeSheet(true);
+    } else if (event.key === "Tab") {
+      const items = sheetFocusables($(currentSheet));
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
 }
 
 if ($("archive-open-button")) $("archive-open-button").addEventListener("click", () => openArchive());
@@ -1508,5 +1884,6 @@ $("did-you-know-button").addEventListener("click", () => {
 if ($("archive-open-button")) $("archive-open-button").hidden = !ARCHIVE_ENABLED;
 
 initReminder();
+initSheets();
 renderChallengeBanner();
 $("start-button").textContent = startButtonLabel();
