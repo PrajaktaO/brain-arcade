@@ -1065,3 +1065,28 @@ body.sheet-open {
   margin-top: 12px;
   width: 100%;
 }
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  min-height: 52px;
+  padding: 0;
+}
+
+.thumb {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thumb-down {
+  transform: rotate(180deg);
+}
+
+.icon-pill[aria-pressed="true"] .thumb {
+  fill: currentColor;
+}
