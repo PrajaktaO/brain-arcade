@@ -1117,3 +1117,10 @@ body.sheet-open {
 .rating-collapsed .text-button {
   margin-top: 0;
 }
+
+.dyk-body {
+  margin-top: 4px;
+  max-height: 55vh;
+  overflow-y: auto;
+  text-align: left;
+}
