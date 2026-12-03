@@ -304,9 +304,7 @@ function renderCompletion(data) {
   const { lead, more } = splitExplanation(data.explanation);
   $("completed-explanation").textContent = lead || "No explanation is available.";
   renderFacts($("did-you-know-text"), more);
-  $("did-you-know").hidden = true;
   $("did-you-know-button").hidden = !more;
-  $("did-you-know-button").setAttribute("aria-expanded", "false");
 
   $("completion-time").textContent = formatTime(data.elapsedSeconds || 0);
 
@@ -1560,10 +1558,12 @@ function startSheetSequence(data) {
   if (archiveDate || !data || !data.puzzleDate) return;
   if (readList(SHEETS_DONE_KEY).includes(data.puzzleDate)) return;
   addToList(SHEETS_DONE_KEY, data.puzzleDate);
+  // "Did you know?" first, so it is read before anything else; then share, then the occasional asks.
   const queue = [];
+  if (!$("did-you-know-button").hidden) queue.push("dyk-panel");
+  queue.push("share-panel");
   if (!readReminderDone()) queue.push("reminder-panel");
   if (surveyEligible(data.puzzleDate)) queue.push("survey-panel");
-  queue.push("share-panel");
   sheetTimer = setTimeout(() => {
     if (currentSheet) return;
     sheetQueue = queue;
@@ -1873,13 +1873,10 @@ $("hint-button").addEventListener("click", requestHint);
 
 $("share-button").addEventListener("click", shareResultNatively);
 $("did-you-know-button").addEventListener("click", () => {
-  const box = $("did-you-know");
-  const opening = box.hidden;
-  box.hidden = !opening;
-  $("did-you-know-button").setAttribute("aria-expanded", String(opening));
-  $("did-you-know-button").textContent = opening ? "Hide" : "💡 Did you know?";
-  if (opening) trackAnalytics("did_you_know_opened", { game_name: "Brain Arcade" });
+  openSheet("dyk-panel");
+  trackAnalytics("did_you_know_opened", { game_name: "Brain Arcade" });
 });
+$("dyk-done-button").addEventListener("click", () => closeSheet(true));
 
 if ($("archive-open-button")) $("archive-open-button").hidden = !ARCHIVE_ENABLED;
 
