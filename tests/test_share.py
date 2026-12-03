@@ -80,9 +80,7 @@ def open_sheet(page, name):
 
 
 def skip_share_to_reminder(page):
-    # With no facts to read, the share sheet opens first; closing it brings up the reminder.
-    page.wait_for_selector("#share-panel:not([hidden])")
-    page.keyboard.press("Escape")
+    # With no facts to read, the reminder opens first (then share).
     page.wait_for_selector("#reminder-panel:not([hidden])")
 
 
@@ -736,10 +734,10 @@ try:
         check("P9 after the download it asks the player to confirm", page.is_visible("#reminder-confirm") and page.is_hidden("#reminder-form"))
         check("P9b not counted as done until confirmed", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
         page.click("#reminder-confirm-button")
-        page.wait_for_selector("#sheet-root", state="hidden")
-        check("P10 confirming saves it and closes the last sheet", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "18:45" and page.is_hidden("#reminder-panel"))
+        page.wait_for_selector("#share-panel:not([hidden])")
+        check("P10 confirming saves it and moves on to the share sheet", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "18:45" and page.is_hidden("#reminder-panel"))
         page.keyboard.press("Escape")
-        check("P11 the page is usable again once the sheets are done", page.is_hidden("#sheet-root") and page.is_visible("#open-share-button"))
+        check("P11 Escape closes the last sheet and the page is usable again", page.is_hidden("#sheet-root") and page.is_visible("#open-share-button"))
         page.reload()
         play_to_solution(page)
         page.wait_for_timeout(1800)
@@ -760,8 +758,8 @@ try:
         with page.expect_download():
             page.click("#reminder-button")
         page.click("#reminder-notyet-button")
-        page.wait_for_selector("#sheet-root", state="hidden")
-        check("P20 Not yet leaves the reminder unconfirmed and closes it", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
+        page.wait_for_selector("#share-panel:not([hidden])")
+        check("P20 Not yet leaves the reminder unconfirmed and moves to share", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
         page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
@@ -775,8 +773,8 @@ try:
         skip_share_to_reminder(page)
         check("P23 first visit shows the I-already-have-one link", page.is_visible("#reminder-have-button") and "once" in page.inner_text("#reminder-note"))
         page.click("#reminder-have-button")
-        page.wait_for_selector("#sheet-root", state="hidden")
-        check("P24 I already have one saves it and closes it", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "existing")
+        page.wait_for_selector("#share-panel:not([hidden])")
+        check("P24 I already have one saves it and moves on", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "existing")
         page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
@@ -795,11 +793,11 @@ try:
         check("Q1 Did you know? opens first by itself", page.is_visible("#dyk-panel") and "230 strings" in page.inner_text("#dyk-panel") and page.is_hidden("#share-panel"))
         check("Q2 the facts are no longer expanded on the page", page.locator("#did-you-know-button").is_visible() and page.locator("#completed-explanation").inner_text() == "Keys of a piano.")
         page.click("#dyk-done-button")
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("Q3 closing it brings up Challenge a friend", page.is_visible("#share-panel") and page.is_hidden("#dyk-panel"))
-        page.keyboard.press("Escape")
         page.wait_for_selector("#reminder-panel:not([hidden])")
-        check("Q4 then the reminder, until it is confirmed", page.is_visible("#reminder-panel"))
+        check("Q3 closing it brings up the reminder, until it is confirmed", page.is_visible("#reminder-panel") and page.is_hidden("#dyk-panel"))
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#share-panel:not([hidden])")
+        check("Q4 then Challenge a friend", page.is_visible("#share-panel"))
         page.keyboard.press("Escape")
         page.wait_for_selector("#sheet-root", state="hidden")
         page.click("#did-you-know-button")

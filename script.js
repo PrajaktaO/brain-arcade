@@ -1561,8 +1561,8 @@ function startSheetSequence(data) {
   // "Did you know?" first, so it is read before anything else; then share, then the occasional asks.
   const queue = [];
   if (!$("did-you-know-button").hidden) queue.push("dyk-panel");
-  queue.push("share-panel");
   if (!readReminderDone()) queue.push("reminder-panel");
+  queue.push("share-panel");
   if (surveyEligible(data.puzzleDate)) queue.push("survey-panel");
   sheetTimer = setTimeout(() => {
     if (currentSheet) return;
