@@ -749,8 +749,8 @@ function drawShareCard(result) {
   ctx.textBaseline = "alphabetic";
 
   const background = ctx.createLinearGradient(0, 0, CARD_WIDTH, CARD_HEIGHT);
-  background.addColorStop(0, "#e6e1ff");
-  background.addColorStop(1, "#f8f6ff");
+  background.addColorStop(0, "#efedff");
+  background.addColorStop(1, "#f4f3fb");
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
@@ -793,7 +793,7 @@ function drawShareCard(result) {
 
   tiles.forEach(([label, value], index) => {
     const x = startX + index * (tileWidth + gap);
-    ctx.fillStyle = "#f1efff";
+    ctx.fillStyle = "#efedff";
     roundedRectPath(ctx, x, 665, tileWidth, 190, 32);
     ctx.fill();
     ctx.fillStyle = "#5144ba";
@@ -1037,7 +1037,7 @@ async function startGame() {
     console.error(error);
     trackError("start", error);
     showError(
-      `${error.message} Check your Supabase URL, publishable key and Edge Function deployment.`
+      "Couldn't load today's puzzle. Check your connection and try again."
     );
   } finally {
     button.disabled = false;
@@ -1089,7 +1089,7 @@ async function submitAnswer(event) {
       : data.message || "Not quite. Try again.";
 
     $("feedback").className =
-      `feedback ${data.correct ? "success" : "error"}`;
+      `feedback ${data.correct ? "success" : "miss"}`;
 
     input.value = "";
     input.focus();
