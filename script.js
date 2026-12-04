@@ -307,6 +307,7 @@ function renderCompletion(data) {
   renderTip(data, more);
 
   $("completion-time").textContent = formatTime(data.elapsedSeconds || 0);
+  $("completion-attempts").textContent = `${Math.min(3, Math.max(1, Number(data.attempts) || 1))} of 3`;
 
   if (data.solved) {
     $("completion-icon").textContent = "🏆";
@@ -1589,6 +1590,9 @@ function renderTip(data, hasFacts) {
   $("tip-icon").querySelector("path").setAttribute("d", TIP_ICONS[tip]);
   const facts = tip === "dyk";
   $("did-you-know").hidden = !facts;
+  $("tip-toggle-button").hidden = !facts;
+  $("tip-toggle-button").textContent = "Hide";
+  $("tip-toggle-button").setAttribute("aria-expanded", "true");
   $("tip-text").hidden = facts;
   $("tip-action-button").hidden = facts;
   if (facts) {
@@ -1923,6 +1927,14 @@ $("answer-form").addEventListener("submit", submitAnswer);
 $("hint-button").addEventListener("click", requestHint);
 
 $("share-button").addEventListener("click", shareResultNatively);
+// Lets a player fold the facts away so the shortcuts below are reachable without scrolling.
+$("tip-toggle-button").addEventListener("click", () => {
+  const open = $("tip-toggle-button").getAttribute("aria-expanded") === "true";
+  $("did-you-know").hidden = open;
+  $("tip-toggle-button").setAttribute("aria-expanded", String(!open));
+  $("tip-toggle-button").textContent = open ? "Show" : "Hide";
+});
+
 $("tip-action-button").addEventListener("click", () => {
   const tip = $("tip-card").dataset.tip;
   trackAnalytics("tip_clicked", { game_name: "Brain Arcade", tip });
