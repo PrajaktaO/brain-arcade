@@ -1133,8 +1133,8 @@ body.sheet-open {
   margin: 0 0 14px;
   padding: 18px;
   border-radius: 20px;
-  background: #b8d818;
-  color: #243308;
+  background: #dff3e4;
+  color: #1f3a2b;
   text-align: left;
 }
 
@@ -1151,7 +1151,7 @@ body.sheet-open {
 
 .tip-icon svg {
   fill: none;
-  stroke: #243308;
+  stroke: #1f5c35;
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1166,8 +1166,8 @@ body.sheet-open {
 
 .tip-card .tip-facts {
   margin: 0;
-  background: rgba(255, 255, 255, 0.82);
-  color: #243308;
+  background: rgba(255, 255, 255, 0.78);
+  color: #1f3a2b;
 }
 
 .tip-action {
@@ -1176,8 +1176,8 @@ body.sheet-open {
   padding: 10px 20px;
   border: 0;
   border-radius: 12px;
-  background: #243308;
-  color: #e6f58a;
+  background: #1f5c35;
+  color: #ffffff;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -1222,12 +1222,12 @@ body.sheet-open {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #eef7bd;
+  background: #dff3e4;
 }
 
 .quick-icon svg {
   fill: none;
-  stroke: #4d6a0c;
+  stroke: #1f7a4a;
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
