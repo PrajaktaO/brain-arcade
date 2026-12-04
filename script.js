@@ -304,7 +304,7 @@ function renderCompletion(data) {
   const { lead, more } = splitExplanation(data.explanation);
   $("completed-explanation").textContent = lead || "No explanation is available.";
   renderFacts($("did-you-know-text"), more);
-  $("did-you-know-button").hidden = !more;
+  renderTip(data, more);
 
   $("completion-time").textContent = formatTime(data.elapsedSeconds || 0);
 
@@ -1552,23 +1552,58 @@ function closeSheet(advance = false) {
   if (opener && typeof opener.focus === "function" && document.contains(opener)) opener.focus();
 }
 
-// Runs once per puzzle date: reminder (until confirmed), then feedback, then share.
+// Nothing opens by itself except the one-time survey; Did you know, the reminder and Challenge a friend
+// are rows under the result that the player taps when they want them.
 function startSheetSequence(data) {
   clearTimeout(sheetTimer);
   if (archiveDate || !data || !data.puzzleDate) return;
   if (readList(SHEETS_DONE_KEY).includes(data.puzzleDate)) return;
+  if (!surveyEligible(data.puzzleDate)) return;
   addToList(SHEETS_DONE_KEY, data.puzzleDate);
-  // "Did you know?" first, so it is read before anything else; then share, then the occasional asks.
-  const queue = [];
-  if (!$("did-you-know-button").hidden) queue.push("dyk-panel");
-  if (!readReminderDone()) queue.push("reminder-panel");
-  queue.push("share-panel");
-  if (surveyEligible(data.puzzleDate)) queue.push("survey-panel");
   sheetTimer = setTimeout(() => {
     if (currentSheet) return;
-    sheetQueue = queue;
-    openSheet(sheetQueue.shift(), true);
+    sheetQueue = [];
+    openSheet("survey-panel", true);
   }, 1200);
+}
+
+// One suggestion under the result. The facts are the reward, so they win when the puzzle has them.
+// Otherwise it alternates between a reminder and Challenge a friend by day; once the reminder is confirmed, only share.
+function chooseTip(data, hasFacts) {
+  if (hasFacts) return "dyk";
+  if (archiveDate || readReminderDone()) return "share";
+  // Not on a player's first solved puzzle: ask for a daily commitment only after they have had a good experience.
+  const earlier = readList(SOLVED_DATES_KEY).filter((date) => date !== data.puzzleDate);
+  if (earlier.length === 0) return "share";
+  return puzzleNumber(data.puzzleDate) % 2 === 0 ? "reminder" : "share";
+}
+
+function renderTip(data, hasFacts) {
+  const tip = chooseTip(data, hasFacts);
+  $("tip-card").dataset.tip = tip;
+  const TIP_ICONS = {
+    dyk: "M16 4a8 8 0 0 0-4 15v3h8v-3a8 8 0 0 0-4-15zM12 27h8",
+    reminder: "M8 22h16l-2-3v-6a6 6 0 0 0-12 0v6zM13 26h6",
+    share: "M11 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 26c0-5 3-8 8-8s8 3 8 8M22 13a3 3 0 1 0 0-6M24 19c3 1 5 3 5 7"
+  };
+  $("tip-icon").querySelector("path").setAttribute("d", TIP_ICONS[tip]);
+  const facts = tip === "dyk";
+  $("did-you-know").hidden = !facts;
+  $("tip-text").hidden = facts;
+  $("tip-action-button").hidden = facts;
+  if (facts) {
+    $("tip-title").textContent = "Did you know?";
+  } else if (tip === "reminder") {
+    $("tip-title").textContent = "Never miss a puzzle";
+    $("tip-text").textContent = "Add a daily reminder to your calendar. It takes ten seconds and repeats every day.";
+    $("tip-action-button").textContent = "Add reminder";
+  } else {
+    $("tip-title").textContent = "Challenge a friend";
+    $("tip-text").textContent = "Share your result and let a friend try to beat it.";
+    $("tip-action-button").textContent = "Share";
+  }
+  $("open-reminder-button").querySelector("#reminder-quick-label").textContent = readReminderDone() ? "Reminder set" : "Daily reminder";
+  trackAnalytics("tip_shown", { game_name: "Brain Arcade", tip });
 }
 
 // ----- One-tap rating on the result page -----
@@ -1724,6 +1759,9 @@ function initRating() {
 const SOLVED_DATES_KEY = "brainArcadeSolvedDates";
 const SURVEY_DONE_KEY = "brainArcadeSurveyDone";
 const SURVEY_STEPS = 4;
+const SURVEY_RUN_DAYS = 7;
+// Switched off for now (3 Dec): no popup opens by itself. The code and tables stay, to revisit later.
+const SURVEY_ENABLED = false;
 let surveyStep = 0;
 let surveySent = false;
 
@@ -1735,13 +1773,26 @@ function recordSolvedDate(data) {
   } catch (error) { /* optional */ }
 }
 
+// True when the player has solved seven days in a row, all before today's puzzle date.
+function hasSevenDayRun(puzzleDate) {
+  const days = readList(SOLVED_DATES_KEY).filter((date) => DATE_PATTERN.test(date) && date < puzzleDate).sort();
+  let run = 0;
+  let previous = "";
+  for (const date of days) {
+    run = previous && daysBetween(previous, date) === 1 ? run + 1 : 1;
+    if (run >= SURVEY_RUN_DAYS) return true;
+    previous = date;
+  }
+  return false;
+}
+
 function surveyEligible(puzzleDate) {
+  if (!SURVEY_ENABLED) return false;
   try {
     if (localStorage.getItem(SURVEY_DONE_KEY)) return false;
   } catch (error) { return false; }
-  const solved = readList(SOLVED_DATES_KEY);
-  // The third solve must be on an earlier day, so the survey never lands on the day of that solve.
-  return solved.length >= 3 && solved[2] < puzzleDate;
+  // Seven solved days in a row, and the seventh must be on an earlier day, so it never lands on the day of that solve.
+  return hasSevenDayRun(puzzleDate);
 }
 
 function renderSurveyStep() {
@@ -1872,11 +1923,11 @@ $("answer-form").addEventListener("submit", submitAnswer);
 $("hint-button").addEventListener("click", requestHint);
 
 $("share-button").addEventListener("click", shareResultNatively);
-$("did-you-know-button").addEventListener("click", () => {
-  openSheet("dyk-panel");
-  trackAnalytics("did_you_know_opened", { game_name: "Brain Arcade" });
+$("tip-action-button").addEventListener("click", () => {
+  const tip = $("tip-card").dataset.tip;
+  trackAnalytics("tip_clicked", { game_name: "Brain Arcade", tip });
+  openSheet(tip === "reminder" ? "reminder-panel" : "share-panel");
 });
-$("dyk-done-button").addEventListener("click", () => closeSheet(true));
 
 if ($("archive-open-button")) $("archive-open-button").hidden = !ARCHIVE_ENABLED;
 

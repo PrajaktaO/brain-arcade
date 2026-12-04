@@ -80,7 +80,8 @@ def open_sheet(page, name):
 
 
 def skip_share_to_reminder(page):
-    # With no facts to read, the reminder opens first (then share).
+    # Nothing opens by itself any more: open the reminder from its row.
+    page.click("#open-reminder-button")
     page.wait_for_selector("#reminder-panel:not([hidden])")
 
 
@@ -613,22 +614,18 @@ try:
         ctx, page = explain_page(EXPL_FACTS)
         check("N1 one line of explanation is shown up front", page.text_content("#completed-explanation").startswith("Aurora is the glowing light show") and "Fun fact" not in page.text_content("#completed-explanation"), page.text_content("#completed-explanation"))
         check("N2 the answer is shown with it", page.text_content("#completed-answer") == "A piano")
-        check("N3 Did you know? is offered but closed", page.is_visible("#did-you-know-button") and not page.is_visible("#dyk-panel"))
+        check("N3 Did you know? is the tip card, with no popup", page.locator("#tip-card").get_attribute("data-tip") == "dyk" and page.is_visible("#tip-card") and page.is_hidden("#sheet-root"))
         order = page.evaluate("(() => { const a = document.getElementById('completed-explanation'); const s = document.getElementById('open-share-button'); return !!(a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); })()")
         check("N4 the explanation comes before the Share panel", order)
         check("N5 no explanation block left at the bottom", page.locator(".solution").count() == 0)
-        page.evaluate("window.dataLayer = []")
-        page.click("#did-you-know-button")
-        check("N6 tapping opens the facts in a popup", page.is_visible("#dyk-panel") and page.is_visible("#did-you-know") and "The lights begin at the Sun." in page.text_content("#did-you-know-text"))
-        check("N7 opening is recorded", any(e[:2] == ["event", "did_you_know_opened"] for e in datalayer(page)), str(datalayer(page)))
-        page.click("#dyk-done-button")
-        check("N8 Got it closes the popup", not page.is_visible("#dyk-panel") and page.is_hidden("#sheet-root"))
+        check("N6 the facts are shown in the card without a tap", page.is_visible("#did-you-know") and "The lights begin at the Sun." in page.text_content("#did-you-know-text"))
+        check("N7 the tip shown is recorded", any(e[:2] == ["event", "tip_shown"] and e[2].get("tip") == "dyk" for e in datalayer(page)), str(datalayer(page)))
+        check("N8 no action button on the facts card", page.is_hidden("#tip-action-button"))
         size = page.evaluate("[document.getElementById('share-image').naturalWidth, document.getElementById('share-image').naturalHeight]")
         check("N9 the picture is unchanged and has no fact banner", size == [1080, 1350] and "DID YOU KNOW" not in page.content())
         ctx.close()
 
         ctx, page = explain_page(EXPL_FACTS)
-        page.click("#did-you-know-button")
         labels = page.eval_on_selector_all("#did-you-know-text strong", "els => els.map(e => e.textContent)")
         weight = page.evaluate("parseInt(getComputedStyle(document.querySelector('#did-you-know-text strong')).fontWeight, 10)")
         full = page.text_content("#did-you-know-text")
@@ -638,16 +635,15 @@ try:
         ctx.close()
 
         ctx, page = explain_page(EXPL_SHORT)
-        check("N10 a one-line explanation has no Did you know? button", page.text_content("#completed-explanation") == EXPL_SHORT and not page.is_visible("#did-you-know-button"))
+        check("N10 a one-line explanation has no facts card", page.text_content("#completed-explanation") == EXPL_SHORT and not page.is_visible("#did-you-know") and page.locator("#tip-card").get_attribute("data-tip") != "dyk")
         ctx.close()
 
         ctx, page = explain_page(EXPL_ONE_LONG_LINE)
         lead = page.text_content("#completed-explanation")
-        check("N11 a very long first line is cut at a sentence", lead == "Uranus is the only planet named after a Greek deity." and page.is_visible("#did-you-know-button"), lead)
+        check("N11 a very long first line is cut at a sentence", lead == "Uranus is the only planet named after a Greek deity." and page.is_visible("#did-you-know"), lead)
         ctx.close()
 
         ctx, page = explain_page(EXPL_FACTS, viewport={"width": 320, "height": 640})
-        page.click("#did-you-know-button")
         overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
         check("N12 no sideways scroll at 320 px", not overflow)
         ctx.close()
@@ -717,7 +713,7 @@ try:
         ctx, page, calls = make_context(browser, two, auto_sheets=True)
         play_to_solution(page)
         skip_share_to_reminder(page)
-        check("P1 reminder sheet opens by itself after a solve", page.is_visible("#reminder-panel") and page.is_visible("#sheet-dim"))
+        check("P1 the reminder row opens the reminder sheet", page.is_visible("#reminder-panel") and page.is_visible("#sheet-dim"))
         check("P1b only one sheet at a time", page.is_hidden("#share-panel") and page.is_hidden("#survey-panel"))
         check("P2 default time is 09:00", page.input_value("#reminder-time") == "09:00")
         page.fill("#reminder-time", "18:45")
@@ -734,8 +730,8 @@ try:
         check("P9 after the download it asks the player to confirm", page.is_visible("#reminder-confirm") and page.is_hidden("#reminder-form"))
         check("P9b not counted as done until confirmed", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
         page.click("#reminder-confirm-button")
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("P10 confirming saves it and moves on to the share sheet", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "18:45" and page.is_hidden("#reminder-panel"))
+        page.wait_for_selector("#sheet-root", state="hidden")
+        check("P10 confirming saves it and closes the sheet", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "18:45" and page.is_hidden("#reminder-panel"))
         page.keyboard.press("Escape")
         check("P11 Escape closes the last sheet and the page is usable again", page.is_hidden("#sheet-root") and page.is_visible("#open-share-button"))
         page.reload()
@@ -758,13 +754,13 @@ try:
         with page.expect_download():
             page.click("#reminder-button")
         page.click("#reminder-notyet-button")
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("P20 Not yet leaves the reminder unconfirmed and moves to share", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
+        page.wait_for_selector("#sheet-root", state="hidden")
+        check("P20 Not yet leaves the reminder unconfirmed and closes it", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
         page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
         skip_share_to_reminder(page)
-        check("P22 the next day it asks about the reminder again", page.is_visible("#reminder-form"))
+        check("P22 the reminder row still offers the form until it is confirmed", page.is_visible("#reminder-form"))
         ctx.close()
 
         # "I already have a reminder" skips to share, and the reminder is never asked again
@@ -773,37 +769,59 @@ try:
         skip_share_to_reminder(page)
         check("P23 first visit shows the I-already-have-one link", page.is_visible("#reminder-have-button") and "once" in page.inner_text("#reminder-note"))
         page.click("#reminder-have-button")
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("P24 I already have one saves it and moves on", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "existing")
+        page.wait_for_selector("#sheet-root", state="hidden")
+        check("P24 I already have one saves it and closes it", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "existing")
         page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
+        page.wait_for_timeout(1800)
+        check("P25 nothing opens by itself and the row says the reminder is set", page.is_hidden("#sheet-root") and "Reminder set" in page.inner_text("#open-reminder-button"))
+        page.click("#open-share-button")
         page.wait_for_selector("#share-panel:not([hidden])")
-        check("P25 with a confirmed reminder the sequence starts at share", page.is_hidden("#reminder-panel"))
         page.click("#sheet-dim", position={"x": 5, "y": 5})
         check("P26 tapping outside closes it", page.is_hidden("#sheet-root"))
         ctx.close()
 
-        # ---- Q. "Did you know?" popup comes first, then share ----
+        # ---- Q. one tip card under the result ----
         FACTS = "Keys of a piano.\n\nFun fact 1: A grand piano has about 230 strings."
         facts_steps = {"start": [snapshot(), snapshot()], "guess": [snapshot(attempts=1, elapsedSeconds=40, **dict(SOLVED, explanation=FACTS))] * 2}
         ctx, page, calls = make_context(browser, facts_steps, auto_sheets=True)
         play_to_solution(page)
-        page.wait_for_selector("#dyk-panel:not([hidden])")
-        check("Q1 Did you know? opens first by itself", page.is_visible("#dyk-panel") and "230 strings" in page.inner_text("#dyk-panel") and page.is_hidden("#share-panel"))
-        check("Q2 the facts are no longer expanded on the page", page.locator("#did-you-know-button").is_visible() and page.locator("#completed-explanation").inner_text() == "Keys of a piano.")
-        page.click("#dyk-done-button")
-        page.wait_for_selector("#reminder-panel:not([hidden])")
-        check("Q3 closing it brings up the reminder, until it is confirmed", page.is_visible("#reminder-panel") and page.is_hidden("#dyk-panel"))
+        page.wait_for_timeout(1800)
+        check("Q1 nothing pops up by itself after a solve", page.is_hidden("#sheet-root"))
+        check("Q2 with facts the card is Did you know? and shows them", page.locator("#tip-card").get_attribute("data-tip") == "dyk" and "230 strings" in page.inner_text("#tip-card"))
+        check("Q3 the two shortcuts are still there", page.is_visible("#open-reminder-button") and page.is_visible("#open-share-button"))
+        page.click("#open-share-button")
+        check("Q4 the share shortcut opens Challenge a friend", page.is_visible("#share-panel"))
         page.keyboard.press("Escape")
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("Q4 then Challenge a friend", page.is_visible("#share-panel"))
-        page.keyboard.press("Escape")
-        page.wait_for_selector("#sheet-root", state="hidden")
-        page.click("#did-you-know-button")
-        check("Q5 the page button reopens the facts", page.is_visible("#dyk-panel"))
-        page.keyboard.press("Escape")
-        check("Q6 closing a manual open does not start the sequence", page.is_hidden("#sheet-root"))
+        ctx.close()
+        # no facts: reminder and share alternate by puzzle number (19 Oct is puzzle 6, even: reminder)
+        ctx, page, calls = make_context(browser, two)
+        play_to_solution(page)
+        check("Q4b a first-ever solve never gets the reminder tip, even on an even puzzle", page.locator("#tip-card").get_attribute("data-tip") == "share")
+        ctx.close()
+        ctx, page, calls = make_context(browser, two, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-18"])})
+        play_to_solution(page)
+        check("Q5 without facts an even puzzle number suggests the reminder", page.locator("#tip-card").get_attribute("data-tip") == "reminder" and page.inner_text("#tip-title") == "Never miss a puzzle" and page.is_visible("#tip-action-button"))
+        page.click("#tip-action-button")
+        check("Q6 its button opens the reminder", page.is_visible("#reminder-panel"))
+        ctx.close()
+        odd = {"start": [snapshot(puzzleDate="2026-10-20")] * 2, "guess": [snapshot(puzzleDate="2026-10-20", attempts=1, elapsedSeconds=40, **SOLVED)] * 2}
+        ctx, page, calls = make_context(browser, odd, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-18"])})
+        play_to_solution(page)
+        check("Q7 an odd puzzle number suggests Challenge a friend", page.locator("#tip-card").get_attribute("data-tip") == "share" and page.inner_text("#tip-title") == "Challenge a friend")
+        page.click("#tip-action-button")
+        check("Q8 its button opens Challenge a friend", page.is_visible("#share-panel"))
+        ctx.close()
+        # once the reminder is confirmed, only share is suggested
+        ctx, page, calls = make_context(browser, two, storage={"brainArcadeReminderDone": "09:00"})
+        play_to_solution(page)
+        check("Q9 with a confirmed reminder the tip is always share", page.locator("#tip-card").get_attribute("data-tip") == "share" and "Reminder set" in page.inner_text("#open-reminder-button"))
+        ctx.close()
+        # facts still win when the reminder is confirmed
+        ctx, page, calls = make_context(browser, facts_steps, storage={"brainArcadeReminderDone": "09:00"})
+        play_to_solution(page)
+        check("Q10 facts still come first when the reminder is confirmed", page.locator("#tip-card").get_attribute("data-tip") == "dyk")
         ctx.close()
 
         # ---- R. one-tap rating on the result page ----
@@ -880,64 +898,14 @@ try:
         check("R10 a failed send shows an error and is not remembered", "did not send" in page.inner_text("#rating-status") and page.evaluate("localStorage.getItem('brainArcadeRatings')") is None)
         ctx.close()
 
-        # ---- S. one-time survey the visit after the third solve ----
+        # ---- S. the one-time survey is switched off for now: nothing opens by itself ----
         three = {"start": [snapshot(puzzleDate="2026-10-22")] * 2, "guess": [snapshot(puzzleDate="2026-10-22", attempts=1, elapsedSeconds=40, **SOLVED)] * 2}
-        store = {"brainArcadeSolvedDates": json.dumps(["2026-10-19", "2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}
+        store = {"brainArcadeSolvedDates": json.dumps(["2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}
         ctx, page, calls = make_context(browser, three, storage=store, auto_sheets=True)
-        sv = []
-        def svr(route):
-            req = route.request
-            if req.method == "OPTIONS":
-                route.fulfill(status=200, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
-                return
-            sv.append(json.loads(req.post_data or "{}"))
-            route.fulfill(status=201, headers={"access-control-allow-origin": "*"}, body="")
-        page.route("**/rest/v1/survey_responses", svr)
         play_to_solution(page)
-        page.wait_for_selector("#share-panel:not([hidden])")
-        page.keyboard.press("Escape")
-        page.wait_for_selector("#survey-panel:not([hidden])")
-        check("S1 the survey opens the visit after the third solve", page.is_visible("#survey-panel") and "Question 1 of 4" in page.inner_text("#survey-progress"))
-        check("S2 Next is off until an answer is picked", page.is_disabled("#survey-next-button"))
-        page.click('#survey-panel [data-step="0"] [data-value="friend"]')
-        page.click("#survey-next-button")
-        page.click('#survey-panel [data-step="1"] [data-value="stories"]')
-        page.click('#survey-panel [data-step="1"] [data-value="friends"]')
-        check("S3 question two allows several answers", page.locator('#survey-panel [data-step="1"] .pill[aria-pressed="true"]').count() == 2)
-        page.click("#survey-next-button")
-        page.click("#survey-skip-button")
-        check("S4 skipping works and reaches the last question", "Question 4 of 4" in page.inner_text("#survey-progress") and "personal details" in page.inner_text("#survey-panel").lower())
-        page.fill("#survey-suggestion", "More word puzzles")
-        page.click("#survey-next-button")
-        page.wait_for_selector("#sheet-root", state="hidden")
-        page.wait_for_timeout(300)
-        check("S5 the answers are posted once and the sheets finish", len(sv) == 1 and sv[0].get("found_via") == "friend" and sorted(sv[0].get("reasons")) == ["friends", "stories"] and sv[0].get("difficulty") is None and sv[0].get("suggestion") == "More word puzzles", str(sv))
-        page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
-        page.reload()
-        play_to_solution(page)
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("S6 the survey never shows again", page.is_hidden("#survey-panel") and len(sv) == 1)
-        ctx.close()
-
-        # not on the day of the third solve, and not for fewer than three
-        ctx, page, calls = make_context(browser, three, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}, auto_sheets=True)
-        play_to_solution(page)
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("S7 the third solve itself does not show the survey", page.is_hidden("#survey-panel") and page.evaluate("localStorage.getItem('brainArcadeSurveyDone')") is None)
-        ctx.close()
-
-        # closing early sends what was answered
-        ctx, page, calls = make_context(browser, three, storage=store, auto_sheets=True)
-        sv = []
-        page.route("**/rest/v1/survey_responses", svr)
-        play_to_solution(page)
-        page.wait_for_selector("#share-panel:not([hidden])")
-        page.keyboard.press("Escape")
-        page.wait_for_selector("#survey-panel:not([hidden])")
-        page.click('#survey-panel [data-step="0"] [data-value="search"]')
-        page.click(".sheet-close >> visible=true")
-        page.wait_for_timeout(300)
-        check("S8 closing early still sends the answered part", len(sv) == 1 and sv[0].get("found_via") == "search", str(sv))
+        page.wait_for_timeout(1800)
+        check("S1 even after seven solved days in a row no popup opens by itself", page.is_hidden("#sheet-root") and page.is_hidden("#survey-panel"))
+        check("S2 the result page is fully usable (tip card and shortcuts)", page.is_visible("#tip-card") and page.is_visible("#open-share-button"))
         ctx.close()
 
         browser.close()

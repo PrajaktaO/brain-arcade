@@ -1124,3 +1124,111 @@ body.sheet-open {
   overflow-y: auto;
   text-align: left;
 }
+
+/* One tip card under the result (facts when there are some, otherwise a reminder or share nudge), plus two quiet shortcuts. */
+.tip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 18px;
+  border-radius: 20px;
+  background: #1f7a4a;
+  color: #fff;
+  text-align: left;
+}
+
+.tip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tip-head h3 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.tip-icon svg {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tip-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0.95;
+}
+
+.tip-card .tip-facts {
+  margin: 0;
+  background: #fff;
+  color: #1c3b2a;
+}
+
+.tip-action {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f5c35;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tip-card [hidden] {
+  display: none;
+}
+
+.quick-row {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.quick-button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-button[hidden] {
+  display: none;
+}
+
+.quick-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #dff3e4;
+}
+
+.quick-icon svg {
+  fill: none;
+  stroke: #1f7a4a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
