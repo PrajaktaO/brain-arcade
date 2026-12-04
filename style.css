@@ -1,14 +1,22 @@
 
 :root {
+  /* Palette: 16 colours. Change a colour here and it changes everywhere. */
   --ink: #20243a;
   --muted: #6d7285;
   --accent: #6558d3;
   --accent-dark: #5144ba;
   --paper: #ffffff;
   --background: #f4f3fb;
+  --tint: #efedff;
   --border: #e5e3f0;
+  --mint: #dff3e4;
+  --green-dark: #1f5c35;
   --success: #18794e;
+  --pink: #e0568a;
+  --pink-dark: #a8325f;
+  --pink-tint: #fde8f0;
   --error: #b42318;
+  --error-tint: #fbeeee;
 }
 
 * {
@@ -21,7 +29,7 @@ body {
   padding: 32px 16px;
   color: var(--ink);
   background:
-    radial-gradient(circle at 10% 0%, #e7e3ff 0, transparent 36%),
+    radial-gradient(circle at 10% 0%, var(--tint) 0, transparent 36%),
     var(--background);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -152,7 +160,7 @@ h2 {
 .category-pill {
   padding: 8px 12px;
   border-radius: 999px;
-  background: #efedff;
+  background: var(--tint);
   color: var(--accent-dark);
   font-size: 12px;
   font-weight: 700;
@@ -176,7 +184,7 @@ h2 {
   margin: -8px 0 28px;
   padding: 12px;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--paper);
   text-align: center;
 }
 
@@ -204,7 +212,7 @@ h2 {
   min-height: 50px;
   margin-bottom: 12px;
   padding: 13px 15px;
-  border: 1px solid #d9d7e6;
+  border: 1px solid var(--border);
   border-radius: 12px;
   outline: none;
 }
@@ -257,12 +265,16 @@ h2 {
   color: var(--error);
 }
 
+.feedback.miss {
+  color: var(--pink-dark);
+}
+
 .hint-box {
   margin-top: 16px;
   padding: 16px;
-  border: 1px solid #e8e2bd;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fffbed;
+  background: var(--tint);
   line-height: 1.6;
 }
 
@@ -306,7 +318,7 @@ h2 {
   padding: 16px 10px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--paper);
 }
 
 .result-stat span {
@@ -324,7 +336,7 @@ h2 {
   margin: 0 0 18px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #efedff;
+  background: var(--tint);
   color: var(--accent-dark);
   font-weight: 700;
   line-height: 1.5;
@@ -335,7 +347,7 @@ h2 {
   margin: 0 auto 22px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #efedff;
+  background: var(--tint);
   color: var(--accent-dark);
   font-weight: 700;
   line-height: 1.5;
@@ -363,7 +375,7 @@ h2 {
   padding: 10px 6px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #faf9ff;
+  background: var(--tint);
   font-size: 12px;
   font-weight: 650;
   text-align: center;
@@ -386,7 +398,7 @@ h2 {
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: #faf9ff;
+  background: var(--tint);
   text-align: left;
 }
 
@@ -395,7 +407,7 @@ h2 {
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: #faf9ff;
+  background: var(--tint);
   text-align: left;
 }
 
@@ -512,7 +524,7 @@ h2 {
 .share-preview {
   margin: 0 0 14px;
   padding: 14px;
-  border: 1px dashed #cfcae8;
+  border: 1px dashed var(--border);
   border-radius: 12px;
   background: var(--paper);
   font-size: 14px;
@@ -555,7 +567,7 @@ h2 {
 }
 
 .secondary-button:hover {
-  background: #efedff;
+  background: var(--tint);
 }
 
 .share-actions a.secondary-button {
@@ -577,7 +589,7 @@ h2 {
 .solution {
   padding: 24px;
   border-radius: 16px;
-  background: #f8f7fc;
+  background: var(--tint);
   text-align: left;
 }
 
@@ -742,7 +754,7 @@ button.cal-day {
 }
 
 button.cal-day:hover {
-  background: #efedff;
+  background: var(--tint);
 }
 
 .cal-day small {
@@ -759,20 +771,20 @@ button.cal-day:hover {
 }
 
 .cal-solved {
-  background: #e8f6ee;
-  border-color: #2f8a57;
-  color: #1c6b3f;
+  background: var(--mint);
+  border-color: var(--success);
+  color: var(--green-dark);
 }
 
 .cal-played {
-  background: #fbeeee;
-  border-color: #c25b5b;
-  color: #9b3a3a;
+  background: var(--pink-tint);
+  border-color: var(--pink);
+  color: var(--pink-dark);
 }
 
 .cal-today {
   background: var(--accent);
-  color: #fff;
+  color: var(--paper);
 }
 
 button.cal-today:hover {
@@ -830,7 +842,7 @@ button.cal-today:hover {
   padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: #faf9ff;
+  background: var(--tint);
   color: var(--ink);
   font-size: 14px;
   line-height: 1.5;
@@ -866,7 +878,7 @@ button.cal-today:hover {
   margin: 0 0 22px;
   padding: 18px;
   border-radius: 16px;
-  background: #f3f1ff;
+  background: var(--tint);
   text-align: left;
 }
 
@@ -885,8 +897,8 @@ button.cal-today:hover {
   padding: 10px 16px;
   border: 0;
   border-radius: 999px;
-  background: #dff3e4;
-  color: #1f5c35;
+  background: var(--mint);
+  color: var(--green-dark);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -902,8 +914,8 @@ button.cal-today:hover {
   margin-top: 12px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #dff3e4;
-  color: #1f3a2b;
+  background: var(--mint);
+  color: var(--green-dark);
 }
 
 .did-you-know p {
@@ -962,7 +974,7 @@ button.cal-today:hover {
   overflow-y: auto;
   padding: 24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
   border-radius: 20px 20px 0 0;
-  background: #fff;
+  background: var(--paper);
   text-align: left;
   box-shadow: 0 -8px 30px rgba(30, 27, 60, 0.2);
 }
@@ -1003,7 +1015,7 @@ button.cal-today:hover {
   padding: 0 16px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
@@ -1012,7 +1024,7 @@ button.cal-today:hover {
 .pill[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--paper);
 }
 
 .feedback-comment {
@@ -1054,7 +1066,7 @@ body.sheet-open {
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: #faf9ff;
+  background: var(--tint);
   text-align: left;
 }
 
@@ -1098,15 +1110,15 @@ body.sheet-open {
 }
 
 .icon-pill[aria-pressed="true"][data-liked="yes"] {
-  border-color: #1f9d55;
-  background: #1f9d55;
-  color: #fff;
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--paper);
 }
 
 .icon-pill[aria-pressed="true"][data-liked="no"] {
-  border-color: #d64545;
-  background: #d64545;
-  color: #fff;
+  border-color: var(--pink);
+  background: var(--pink);
+  color: var(--paper);
 }
 
 .rating-collapsed {
@@ -1139,8 +1151,8 @@ body.sheet-open {
   margin: 0 0 14px;
   padding: 18px;
   border-radius: 20px;
-  background: #dff3e4;
-  color: #1f3a2b;
+  background: var(--mint);
+  color: var(--green-dark);
   text-align: left;
 }
 
@@ -1157,7 +1169,7 @@ body.sheet-open {
 
 .tip-icon svg {
   fill: none;
-  stroke: #1f5c35;
+  stroke: var(--green-dark);
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1173,7 +1185,7 @@ body.sheet-open {
 .tip-card .tip-facts {
   margin: 0;
   background: rgba(255, 255, 255, 0.78);
-  color: #1f3a2b;
+  color: var(--green-dark);
 }
 
 .tip-action {
@@ -1182,8 +1194,8 @@ body.sheet-open {
   padding: 10px 20px;
   border: 0;
   border-radius: 12px;
-  background: #1f5c35;
-  color: #ffffff;
+  background: var(--green-dark);
+  color: var(--paper);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -1228,12 +1240,12 @@ body.sheet-open {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #dff3e4;
+  background: var(--mint);
 }
 
 .quick-icon svg {
   fill: none;
-  stroke: #1f7a4a;
+  stroke: var(--green-dark);
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1245,7 +1257,7 @@ body.sheet-open {
   border: 1.5px solid currentColor;
   border-radius: 999px;
   background: transparent;
-  color: #1f5c35;
+  color: var(--green-dark);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
