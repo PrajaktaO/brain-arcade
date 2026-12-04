@@ -1125,99 +1125,110 @@ body.sheet-open {
   text-align: left;
 }
 
-/* "What next?" rows under the result: quiet, tappable, never opened by themselves. */
-.next-steps {
+/* One tip card under the result (facts when there are some, otherwise a reminder or share nudge), plus two quiet shortcuts. */
+.tip-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 0 0 22px;
-}
-
-.next-steps-heading {
+  margin: 0 0 14px;
+  padding: 18px;
+  border-radius: 20px;
+  background: #1f7a4a;
+  color: #fff;
   text-align: left;
-  margin: 0 0 2px;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 800;
 }
 
-.next-row {
-  position: relative;
+.tip-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: 16px;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  gap: 10px;
 }
 
-.next-row[hidden] {
-  display: none;
+.tip-head h3 {
+  margin: 0;
+  font-size: 19px;
 }
 
-.next-row:hover {
-  background: #f7fff9;
-  border-color: #9ad9b4;
-}
-
-.next-icon {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #dff3e4;
-}
-
-.next-icon svg {
+.tip-icon svg {
   fill: none;
-  stroke: #1f7a4a;
+  stroke: #fff;
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.next-text {
+.tip-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0.95;
+}
+
+.tip-card .tip-facts {
+  margin: 0;
+  background: #fff;
+  color: #1c3b2a;
+}
+
+.tip-action {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f5c35;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tip-card [hidden] {
+  display: none;
+}
+
+.quick-row {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.quick-button {
   flex: 1;
   display: flex;
-  flex-direction: column;
-  gap: 1px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.next-text strong {
-  font-size: 15px;
-}
-
-.next-text small {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.next-chev {
-  color: var(--accent);
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.next-dot {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--background);
-  border-radius: 50%;
-  background: #2fbf71;
-}
-
-.next-dot[hidden] {
+.quick-button[hidden] {
   display: none;
+}
+
+.quick-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #dff3e4;
+}
+
+.quick-icon svg {
+  fill: none;
+  stroke: #1f7a4a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

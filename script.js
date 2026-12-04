@@ -304,8 +304,7 @@ function renderCompletion(data) {
   const { lead, more } = splitExplanation(data.explanation);
   $("completed-explanation").textContent = lead || "No explanation is available.";
   renderFacts($("did-you-know-text"), more);
-  $("did-you-know-button").hidden = !more;
-  $("open-reminder-button").querySelector("small").textContent = readReminderDone() ? "Reminder set. Tap to change the time" : "Add a daily calendar reminder";
+  renderTip(data, more);
 
   $("completion-time").textContent = formatTime(data.elapsedSeconds || 0);
 
@@ -331,7 +330,6 @@ function renderCompletion(data) {
   renderChallengeResult(data);
   prepareRating(data);
   recordSolvedDate(data);
-  updateNextDots();
   startSheetSequence(data);
 }
 
@@ -1569,23 +1567,40 @@ function startSheetSequence(data) {
   }, 1200);
 }
 
-// Green "new" dots on the rows for a player's first puzzles; a dot goes once its row has been opened.
-const ROWS_SEEN_KEY = "brainArcadeRowsSeen";
-
-function updateNextDots() {
-  let early = true;
-  try { early = readList("brainArcadeSolvedDates").length <= 3; } catch (error) { early = true; }
-  const seen = readList(ROWS_SEEN_KEY);
-  document.querySelectorAll("#next-steps .next-row").forEach((row) => {
-    const dot = row.querySelector(".next-dot");
-    if (dot) dot.hidden = !early || seen.includes(row.dataset.row);
-  });
+// One suggestion under the result. The facts are the reward, so they win when the puzzle has them.
+// Otherwise it alternates between a reminder and Challenge a friend by day; once the reminder is confirmed, only share.
+function chooseTip(data, hasFacts) {
+  if (hasFacts) return "dyk";
+  if (archiveDate || readReminderDone()) return "share";
+  return puzzleNumber(data.puzzleDate) % 2 === 0 ? "reminder" : "share";
 }
 
-function markRowSeen(event) {
-  const row = event.currentTarget;
-  addToList(ROWS_SEEN_KEY, row.dataset.row);
-  updateNextDots();
+function renderTip(data, hasFacts) {
+  const tip = chooseTip(data, hasFacts);
+  $("tip-card").dataset.tip = tip;
+  const TIP_ICONS = {
+    dyk: "M16 4a8 8 0 0 0-4 15v3h8v-3a8 8 0 0 0-4-15zM12 27h8",
+    reminder: "M8 22h16l-2-3v-6a6 6 0 0 0-12 0v6zM13 26h6",
+    share: "M11 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 26c0-5 3-8 8-8s8 3 8 8M22 13a3 3 0 1 0 0-6M24 19c3 1 5 3 5 7"
+  };
+  $("tip-icon").querySelector("path").setAttribute("d", TIP_ICONS[tip]);
+  const facts = tip === "dyk";
+  $("did-you-know").hidden = !facts;
+  $("tip-text").hidden = facts;
+  $("tip-action-button").hidden = facts;
+  if (facts) {
+    $("tip-title").textContent = "Did you know?";
+  } else if (tip === "reminder") {
+    $("tip-title").textContent = "Never miss a puzzle";
+    $("tip-text").textContent = "Add a daily reminder to your calendar. It takes ten seconds and repeats every day.";
+    $("tip-action-button").textContent = "Add reminder";
+  } else {
+    $("tip-title").textContent = "Challenge a friend";
+    $("tip-text").textContent = "Share your result and let a friend try to beat it.";
+    $("tip-action-button").textContent = "Share";
+  }
+  $("open-reminder-button").querySelector("#reminder-quick-label").textContent = readReminderDone() ? "Reminder set" : "Daily reminder";
+  trackAnalytics("tip_shown", { game_name: "Brain Arcade", tip });
 }
 
 // ----- One-tap rating on the result page -----
@@ -1889,12 +1904,11 @@ $("answer-form").addEventListener("submit", submitAnswer);
 $("hint-button").addEventListener("click", requestHint);
 
 $("share-button").addEventListener("click", shareResultNatively);
-$("did-you-know-button").addEventListener("click", () => {
-  openSheet("dyk-panel");
-  trackAnalytics("did_you_know_opened", { game_name: "Brain Arcade" });
+$("tip-action-button").addEventListener("click", () => {
+  const tip = $("tip-card").dataset.tip;
+  trackAnalytics("tip_clicked", { game_name: "Brain Arcade", tip });
+  openSheet(tip === "reminder" ? "reminder-panel" : "share-panel");
 });
-$("dyk-done-button").addEventListener("click", () => closeSheet(true));
-document.querySelectorAll("#next-steps .next-row").forEach((row) => row.addEventListener("click", markRowSeen));
 
 if ($("archive-open-button")) $("archive-open-button").hidden = !ARCHIVE_ENABLED;
 

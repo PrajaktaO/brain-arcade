@@ -22,7 +22,8 @@ Every event also carries `game_name = "Brain Arcade"`. Events marked **once** ar
 | `puzzle_completed` **once** | The puzzle ends (solved or out of attempts) | `puzzle_date`, `solved`, `attempts_used`, `hints_used`, `completion_time_seconds` | Solve rate, time, difficulty per day |
 | `share_result` | A share or copy actually happens | `method` (`copy`, `native` or `save_image`), plus `format` (`image` or `text`) on `native`, `content` (`result` or `puzzle`; `puzzle_invite` only when past puzzles are on) | Share rate and what is shared. `result` carries tries, hints and time; `puzzle` means shared after failing |
 | `share_dismissed` | The phone's share sheet is closed without sharing | `content` | Friction: opened the share sheet but did not share |
-| `did_you_know_opened` | A player taps the "Did you know?" button on the result page (not fired when the popup opens by itself; see `popup_shown`) | none | How many players read beyond the one-line explanation |
+| `tip_shown` | The result page shows its one tip card | tip (dyk, reminder, share) | Which tip people see; with `tip_clicked` gives the tap rate per tip |
+| `tip_clicked` | A player taps the button on a reminder or share tip card | tip (reminder, share) | Whether the nudges work. The facts card has no button, so it is counted by `tip_shown` only |
 | `challenge_opened` | Someone opens a friend's challenge link | `challenge_type` (`time`, `attempts`, `puzzle`) | Virality: how many shares bring people in |
 | `challenge_completed` **once** | A challenged player finishes the same day's puzzle | `challenge_type`, `outcome` (`beat`, `tied`, `behind`, `unsolved`, `cracked`, `also_unsolved`) | Whether challenges are fun and finished |
 | `archive_opened` | The past-puzzles calendar is opened | none | How many people go back to older puzzles |
@@ -96,4 +97,4 @@ Parameters: game_name, found_via (friend, social, search, other, none), difficul
 
 ## popup_shown
 Fired each time a result-page popup opens. Compare it with `reminder_confirmed` and `feedback_submitted` to see how many players act on each popup.
-Parameters: game_name, popup (dyk, reminder, share, survey), auto (true only for the one-time survey, which is the only popup that opens by itself; false when the player tapped one of the three "What next?" rows).
+Parameters: game_name, popup (dyk, reminder, share, survey), auto (true only for the one-time survey, which is the only popup that opens by itself; false when the player tapped the tip button or one of the two shortcuts).
