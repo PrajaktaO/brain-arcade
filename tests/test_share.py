@@ -898,65 +898,14 @@ try:
         check("R10 a failed send shows an error and is not remembered", "did not send" in page.inner_text("#rating-status") and page.evaluate("localStorage.getItem('brainArcadeRatings')") is None)
         ctx.close()
 
-        # ---- S. one-time survey the visit after seven solved days in a row ----
+        # ---- S. the one-time survey is switched off for now: nothing opens by itself ----
         three = {"start": [snapshot(puzzleDate="2026-10-22")] * 2, "guess": [snapshot(puzzleDate="2026-10-22", attempts=1, elapsedSeconds=40, **SOLVED)] * 2}
         store = {"brainArcadeSolvedDates": json.dumps(["2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}
         ctx, page, calls = make_context(browser, three, storage=store, auto_sheets=True)
-        sv = []
-        def svr(route):
-            req = route.request
-            if req.method == "OPTIONS":
-                route.fulfill(status=200, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
-                return
-            sv.append(json.loads(req.post_data or "{}"))
-            route.fulfill(status=201, headers={"access-control-allow-origin": "*"}, body="")
-        page.route("**/rest/v1/survey_responses", svr)
-        play_to_solution(page)
-        page.wait_for_selector("#survey-panel:not([hidden])")
-        check("S1 the survey opens the visit after seven solved days in a row", page.is_visible("#survey-panel") and "Question 1 of 4" in page.inner_text("#survey-progress"))
-        check("S2 Next is off until an answer is picked", page.is_disabled("#survey-next-button"))
-        page.click('#survey-panel [data-step="0"] [data-value="friend"]')
-        page.click("#survey-next-button")
-        page.click('#survey-panel [data-step="1"] [data-value="stories"]')
-        page.click('#survey-panel [data-step="1"] [data-value="friends"]')
-        check("S3 question two allows several answers", page.locator('#survey-panel [data-step="1"] .pill[aria-pressed="true"]').count() == 2)
-        page.click("#survey-next-button")
-        page.click("#survey-skip-button")
-        check("S4 skipping works and reaches the last question", "Question 4 of 4" in page.inner_text("#survey-progress") and "personal details" in page.inner_text("#survey-panel").lower())
-        page.fill("#survey-suggestion", "More word puzzles")
-        page.click("#survey-next-button")
-        page.wait_for_selector("#sheet-root", state="hidden")
-        page.wait_for_timeout(300)
-        check("S5 the answers are posted once and the sheet closes", len(sv) == 1 and sv[0].get("found_via") == "friend" and sorted(sv[0].get("reasons")) == ["friends", "stories"] and sv[0].get("difficulty") is None and sv[0].get("suggestion") == "More word puzzles", str(sv))
-        page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
-        page.reload()
         play_to_solution(page)
         page.wait_for_timeout(1800)
-        check("S6 the survey never shows again", page.is_hidden("#sheet-root") and len(sv) == 1)
-        ctx.close()
-
-        # not on the day of the third solve, and not for fewer than three
-        ctx, page, calls = make_context(browser, three, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}, auto_sheets=True)
-        play_to_solution(page)
-        page.wait_for_timeout(1800)
-        check("S7 six days in a row, or the seventh solve itself, does not show the survey", page.is_hidden("#survey-panel") and page.evaluate("localStorage.getItem('brainArcadeSurveyDone')") is None)
-        ctx.close()
-        ctx, page, calls = make_context(browser, three, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-10", "2026-10-11", "2026-10-12", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18"]), "brainArcadeReminderDone": "existing"}, auto_sheets=True)
-        play_to_solution(page)
-        page.wait_for_timeout(1800)
-        check("S7b eight solved days with a gap, but no seven in a row, show no survey", page.is_hidden("#sheet-root"))
-        ctx.close()
-
-        # closing early sends what was answered
-        ctx, page, calls = make_context(browser, three, storage=store, auto_sheets=True)
-        sv = []
-        page.route("**/rest/v1/survey_responses", svr)
-        play_to_solution(page)
-        page.wait_for_selector("#survey-panel:not([hidden])")
-        page.click('#survey-panel [data-step="0"] [data-value="search"]')
-        page.click(".sheet-close >> visible=true")
-        page.wait_for_timeout(300)
-        check("S8 closing early still sends the answered part", len(sv) == 1 and sv[0].get("found_via") == "search", str(sv))
+        check("S1 even after seven solved days in a row no popup opens by itself", page.is_hidden("#sheet-root") and page.is_hidden("#survey-panel"))
+        check("S2 the result page is fully usable (tip card and shortcuts)", page.is_visible("#tip-card") and page.is_visible("#open-share-button"))
         ctx.close()
 
         browser.close()

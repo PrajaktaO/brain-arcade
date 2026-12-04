@@ -92,7 +92,7 @@ Fired when a player taps a rating button under the answer ("Liked it", "Not for 
 Parameters: game_name, liked (true or false), reason (too_easy, too_hard, confusing, unclear_answer, other, none), has_comment (true or false), source (liked, reason, comment).
 
 ## survey_submitted
-Fired when the one-time survey (shown the visit after a player has solved seven days in a row) closes with at least one answer. The text answer is never sent to GA; it is stored only in `survey_responses`.
+Switched off for now (3 Dec), so this event does not fire. Fired when the one-time survey (shown the visit after a player has solved seven days in a row) closes with at least one answer. The text answer is never sent to GA; it is stored only in `survey_responses`.
 Parameters: game_name, found_via (friend, social, search, other, none), difficulty (too_easy, about_right, too_hard, none), reasons_count, has_suggestion.
 
 ## popup_shown

@@ -1760,6 +1760,8 @@ const SOLVED_DATES_KEY = "brainArcadeSolvedDates";
 const SURVEY_DONE_KEY = "brainArcadeSurveyDone";
 const SURVEY_STEPS = 4;
 const SURVEY_RUN_DAYS = 7;
+// Switched off for now (3 Dec): no popup opens by itself. The code and tables stay, to revisit later.
+const SURVEY_ENABLED = false;
 let surveyStep = 0;
 let surveySent = false;
 
@@ -1785,6 +1787,7 @@ function hasSevenDayRun(puzzleDate) {
 }
 
 function surveyEligible(puzzleDate) {
+  if (!SURVEY_ENABLED) return false;
   try {
     if (localStorage.getItem(SURVEY_DONE_KEY)) return false;
   } catch (error) { return false; }
