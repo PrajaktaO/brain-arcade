@@ -898,9 +898,9 @@ try:
         check("R10 a failed send shows an error and is not remembered", "did not send" in page.inner_text("#rating-status") and page.evaluate("localStorage.getItem('brainArcadeRatings')") is None)
         ctx.close()
 
-        # ---- S. one-time survey the visit after the third solve ----
+        # ---- S. one-time survey the visit after seven solved days in a row ----
         three = {"start": [snapshot(puzzleDate="2026-10-22")] * 2, "guess": [snapshot(puzzleDate="2026-10-22", attempts=1, elapsedSeconds=40, **SOLVED)] * 2}
-        store = {"brainArcadeSolvedDates": json.dumps(["2026-10-19", "2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}
+        store = {"brainArcadeSolvedDates": json.dumps(["2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}
         ctx, page, calls = make_context(browser, three, storage=store, auto_sheets=True)
         sv = []
         def svr(route):
@@ -913,7 +913,7 @@ try:
         page.route("**/rest/v1/survey_responses", svr)
         play_to_solution(page)
         page.wait_for_selector("#survey-panel:not([hidden])")
-        check("S1 the survey opens the visit after the third solve", page.is_visible("#survey-panel") and "Question 1 of 4" in page.inner_text("#survey-progress"))
+        check("S1 the survey opens the visit after seven solved days in a row", page.is_visible("#survey-panel") and "Question 1 of 4" in page.inner_text("#survey-progress"))
         check("S2 Next is off until an answer is picked", page.is_disabled("#survey-next-button"))
         page.click('#survey-panel [data-step="0"] [data-value="friend"]')
         page.click("#survey-next-button")
@@ -936,10 +936,15 @@ try:
         ctx.close()
 
         # not on the day of the third solve, and not for fewer than three
-        ctx, page, calls = make_context(browser, three, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}, auto_sheets=True)
+        ctx, page, calls = make_context(browser, three, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}, auto_sheets=True)
         play_to_solution(page)
         page.wait_for_timeout(1800)
-        check("S7 the third solve itself does not show the survey", page.is_hidden("#survey-panel") and page.evaluate("localStorage.getItem('brainArcadeSurveyDone')") is None)
+        check("S7 six days in a row, or the seventh solve itself, does not show the survey", page.is_hidden("#survey-panel") and page.evaluate("localStorage.getItem('brainArcadeSurveyDone')") is None)
+        ctx.close()
+        ctx, page, calls = make_context(browser, three, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-10", "2026-10-11", "2026-10-12", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18"]), "brainArcadeReminderDone": "existing"}, auto_sheets=True)
+        play_to_solution(page)
+        page.wait_for_timeout(1800)
+        check("S7b eight solved days with a gap, but no seven in a row, show no survey", page.is_hidden("#sheet-root"))
         ctx.close()
 
         # closing early sends what was answered

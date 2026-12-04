@@ -1759,6 +1759,7 @@ function initRating() {
 const SOLVED_DATES_KEY = "brainArcadeSolvedDates";
 const SURVEY_DONE_KEY = "brainArcadeSurveyDone";
 const SURVEY_STEPS = 4;
+const SURVEY_RUN_DAYS = 7;
 let surveyStep = 0;
 let surveySent = false;
 
@@ -1770,13 +1771,25 @@ function recordSolvedDate(data) {
   } catch (error) { /* optional */ }
 }
 
+// True when the player has solved seven days in a row, all before today's puzzle date.
+function hasSevenDayRun(puzzleDate) {
+  const days = readList(SOLVED_DATES_KEY).filter((date) => DATE_PATTERN.test(date) && date < puzzleDate).sort();
+  let run = 0;
+  let previous = "";
+  for (const date of days) {
+    run = previous && daysBetween(previous, date) === 1 ? run + 1 : 1;
+    if (run >= SURVEY_RUN_DAYS) return true;
+    previous = date;
+  }
+  return false;
+}
+
 function surveyEligible(puzzleDate) {
   try {
     if (localStorage.getItem(SURVEY_DONE_KEY)) return false;
   } catch (error) { return false; }
-  const solved = readList(SOLVED_DATES_KEY);
-  // The third solve must be on an earlier day, so the survey never lands on the day of that solve.
-  return solved.length >= 3 && solved[2] < puzzleDate;
+  // Seven solved days in a row, and the seventh must be on an earlier day, so it never lands on the day of that solve.
+  return hasSevenDayRun(puzzleDate);
 }
 
 function renderSurveyStep() {
