@@ -1572,6 +1572,9 @@ function startSheetSequence(data) {
 function chooseTip(data, hasFacts) {
   if (hasFacts) return "dyk";
   if (archiveDate || readReminderDone()) return "share";
+  // Not on a player's first solved puzzle: ask for a daily commitment only after they have had a good experience.
+  const earlier = readList(SOLVED_DATES_KEY).filter((date) => date !== data.puzzleDate);
+  if (earlier.length === 0) return "share";
   return puzzleNumber(data.puzzleDate) % 2 === 0 ? "reminder" : "share";
 }
 
