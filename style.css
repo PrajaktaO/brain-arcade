@@ -293,25 +293,31 @@ h2 {
 
 .result-time {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
   gap: 12px;
   margin: 26px 0;
-  padding: 17px;
+  text-align: center;
+}
+
+.result-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 10px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: #faf9ff;
-  text-align: left;
+  background: #ffffff;
 }
 
-.result-time span {
+.result-stat span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
-.result-time strong {
+.result-stat strong {
   font-variant-numeric: tabular-nums;
-  font-size: 19px;
+  font-size: 30px;
+  line-height: 1.1;
 }
 
 .challenge-result {
@@ -1231,4 +1237,21 @@ body.sheet-open {
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.tip-toggle {
+  margin-left: auto;
+  padding: 6px 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: #1f5c35;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tip-toggle[hidden] {
+  display: none;
 }
