@@ -123,7 +123,6 @@
         <p class="answer-label">Answer</p>
         <p id="completed-answer" class="solution-answer"></p>
         <p id="completed-explanation"></p>
-        <button id="did-you-know-button" class="did-you-know-button" type="button" hidden>💡 Did you know?</button>
       </section>
       <p id="challenge-result" class="challenge-result" role="status" hidden></p>
       <section id="rating-box" class="rating-box" aria-labelledby="rating-heading">
@@ -157,10 +156,27 @@
           <button id="rating-change-button" class="text-button" type="button">Change</button>
         </div>
       </section>
-      <div id="result-actions" class="result-actions">
-        <button id="open-share-button" class="primary-button" type="button">Challenge a friend</button>
-        <button id="open-reminder-button" class="secondary-button" type="button">Daily reminder</button>
-      </div>
+      <section id="next-steps" class="next-steps" aria-labelledby="next-steps-heading">
+        <p id="next-steps-heading" class="next-steps-heading">What next?</p>
+        <button id="did-you-know-button" class="next-row" type="button" data-row="dyk" hidden>
+          <span class="next-icon"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><path d="M16 4a8 8 0 0 0-4 15v3h8v-3a8 8 0 0 0-4-15zM12 27h8"/></svg></span>
+          <span class="next-text"><strong>Want to know more?</strong><small>Fun facts behind today's puzzle</small></span>
+          <span class="next-dot" aria-hidden="true" hidden></span>
+          <span class="next-chev" aria-hidden="true">&rsaquo;</span>
+        </button>
+        <button id="open-reminder-button" class="next-row" type="button" data-row="reminder">
+          <span class="next-icon"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><path d="M8 22h16l-2-3v-6a6 6 0 0 0-12 0v6zM13 26h6"/></svg></span>
+          <span class="next-text"><strong>Never miss a puzzle</strong><small>Add a daily calendar reminder</small></span>
+          <span class="next-dot" aria-hidden="true" hidden></span>
+          <span class="next-chev" aria-hidden="true">&rsaquo;</span>
+        </button>
+        <button id="open-share-button" class="next-row" type="button" data-row="share">
+          <span class="next-icon"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><path d="M11 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 26c0-5 3-8 8-8s8 3 8 8M22 13a3 3 0 1 0 0-6M24 19c3 1 5 3 5 7"/></svg></span>
+          <span class="next-text"><strong>Challenge a friend</strong><small>Share your result and let them try</small></span>
+          <span class="next-dot" aria-hidden="true" hidden></span>
+          <span class="next-chev" aria-hidden="true">&rsaquo;</span>
+        </button>
+      </section>
       <div id="archive-nav" class="archive-nav" hidden>
         <button id="archive-nav-calendar" class="secondary-button" type="button">Play past puzzles</button>
         <button id="archive-nav-today" class="secondary-button" type="button" hidden>Today's puzzle</button>

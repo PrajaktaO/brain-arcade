@@ -96,4 +96,4 @@ Parameters: game_name, found_via (friend, social, search, other, none), difficul
 
 ## popup_shown
 Fired each time a result-page popup opens. Compare it with `reminder_confirmed` and `feedback_submitted` to see how many players act on each popup.
-Parameters: game_name, popup (dyk, reminder, share, survey), auto (true when it opened as part of the automatic sequence, false when the player tapped a button).
+Parameters: game_name, popup (dyk, reminder, share, survey), auto (true only for the one-time survey, which is the only popup that opens by itself; false when the player tapped one of the three "What next?" rows).

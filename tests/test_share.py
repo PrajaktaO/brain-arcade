@@ -80,7 +80,8 @@ def open_sheet(page, name):
 
 
 def skip_share_to_reminder(page):
-    # With no facts to read, the reminder opens first (then share).
+    # Nothing opens by itself any more: open the reminder from its row.
+    page.click("#open-reminder-button")
     page.wait_for_selector("#reminder-panel:not([hidden])")
 
 
@@ -717,7 +718,7 @@ try:
         ctx, page, calls = make_context(browser, two, auto_sheets=True)
         play_to_solution(page)
         skip_share_to_reminder(page)
-        check("P1 reminder sheet opens by itself after a solve", page.is_visible("#reminder-panel") and page.is_visible("#sheet-dim"))
+        check("P1 the reminder row opens the reminder sheet", page.is_visible("#reminder-panel") and page.is_visible("#sheet-dim"))
         check("P1b only one sheet at a time", page.is_hidden("#share-panel") and page.is_hidden("#survey-panel"))
         check("P2 default time is 09:00", page.input_value("#reminder-time") == "09:00")
         page.fill("#reminder-time", "18:45")
@@ -734,8 +735,8 @@ try:
         check("P9 after the download it asks the player to confirm", page.is_visible("#reminder-confirm") and page.is_hidden("#reminder-form"))
         check("P9b not counted as done until confirmed", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
         page.click("#reminder-confirm-button")
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("P10 confirming saves it and moves on to the share sheet", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "18:45" and page.is_hidden("#reminder-panel"))
+        page.wait_for_selector("#sheet-root", state="hidden")
+        check("P10 confirming saves it and closes the sheet", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "18:45" and page.is_hidden("#reminder-panel"))
         page.keyboard.press("Escape")
         check("P11 Escape closes the last sheet and the page is usable again", page.is_hidden("#sheet-root") and page.is_visible("#open-share-button"))
         page.reload()
@@ -758,13 +759,13 @@ try:
         with page.expect_download():
             page.click("#reminder-button")
         page.click("#reminder-notyet-button")
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("P20 Not yet leaves the reminder unconfirmed and moves to share", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
+        page.wait_for_selector("#sheet-root", state="hidden")
+        check("P20 Not yet leaves the reminder unconfirmed and closes it", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") is None)
         page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
         skip_share_to_reminder(page)
-        check("P22 the next day it asks about the reminder again", page.is_visible("#reminder-form"))
+        check("P22 the reminder row still offers the form until it is confirmed", page.is_visible("#reminder-form"))
         ctx.close()
 
         # "I already have a reminder" skips to share, and the reminder is never asked again
@@ -773,37 +774,47 @@ try:
         skip_share_to_reminder(page)
         check("P23 first visit shows the I-already-have-one link", page.is_visible("#reminder-have-button") and "once" in page.inner_text("#reminder-note"))
         page.click("#reminder-have-button")
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("P24 I already have one saves it and moves on", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "existing")
+        page.wait_for_selector("#sheet-root", state="hidden")
+        check("P24 I already have one saves it and closes it", page.evaluate("localStorage.getItem('brainArcadeReminderDone')") == "existing")
         page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
+        page.wait_for_timeout(1800)
+        check("P25 nothing opens by itself and the row says the reminder is set", page.is_hidden("#sheet-root") and "Reminder set" in page.inner_text("#open-reminder-button"))
+        page.click("#open-share-button")
         page.wait_for_selector("#share-panel:not([hidden])")
-        check("P25 with a confirmed reminder the sequence starts at share", page.is_hidden("#reminder-panel"))
         page.click("#sheet-dim", position={"x": 5, "y": 5})
         check("P26 tapping outside closes it", page.is_hidden("#sheet-root"))
         ctx.close()
 
-        # ---- Q. "Did you know?" popup comes first, then share ----
+        # ---- Q. "What next?" rows: quiet, tap to open ----
         FACTS = "Keys of a piano.\n\nFun fact 1: A grand piano has about 230 strings."
         facts_steps = {"start": [snapshot(), snapshot()], "guess": [snapshot(attempts=1, elapsedSeconds=40, **dict(SOLVED, explanation=FACTS))] * 2}
         ctx, page, calls = make_context(browser, facts_steps, auto_sheets=True)
         play_to_solution(page)
-        page.wait_for_selector("#dyk-panel:not([hidden])")
-        check("Q1 Did you know? opens first by itself", page.is_visible("#dyk-panel") and "230 strings" in page.inner_text("#dyk-panel") and page.is_hidden("#share-panel"))
-        check("Q2 the facts are no longer expanded on the page", page.locator("#did-you-know-button").is_visible() and page.locator("#completed-explanation").inner_text() == "Keys of a piano.")
-        page.click("#dyk-done-button")
-        page.wait_for_selector("#reminder-panel:not([hidden])")
-        check("Q3 closing it brings up the reminder, until it is confirmed", page.is_visible("#reminder-panel") and page.is_hidden("#dyk-panel"))
-        page.keyboard.press("Escape")
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("Q4 then Challenge a friend", page.is_visible("#share-panel"))
-        page.keyboard.press("Escape")
-        page.wait_for_selector("#sheet-root", state="hidden")
+        page.wait_for_timeout(1800)
+        check("Q1 nothing pops up by itself after a solve", page.is_hidden("#sheet-root"))
+        check("Q2 three rows are shown under the result, in order", page.locator("#next-steps .next-row:visible").count() == 3 and page.locator("#next-steps .next-row:visible").evaluate_all("els => els.map(e => e.dataset.row)") == ["dyk", "reminder", "share"])
+        check("Q3 the facts are not on the page", page.locator("#completed-explanation").inner_text() == "Keys of a piano.")
+        check("Q4 first-days dots are on all three rows", page.locator("#next-steps .next-dot:visible").count() == 3)
         page.click("#did-you-know-button")
-        check("Q5 the page button reopens the facts", page.is_visible("#dyk-panel"))
+        check("Q5 the facts row opens the facts", page.is_visible("#dyk-panel") and "230 strings" in page.inner_text("#dyk-panel"))
+        page.click("#dyk-done-button")
+        check("Q6 Got it closes it and does not start anything else", page.is_hidden("#sheet-root"))
+        check("Q7 an opened row loses its dot, the others keep theirs", page.locator("#next-steps .next-dot:visible").count() == 2 and page.locator("#did-you-know-button .next-dot").is_hidden())
+        page.click("#open-share-button")
+        check("Q8 the challenge row opens Challenge a friend", page.is_visible("#share-panel"))
         page.keyboard.press("Escape")
-        check("Q6 closing a manual open does not start the sequence", page.is_hidden("#sheet-root"))
+        ctx.close()
+        # no facts: that row is not shown
+        ctx, page, calls = make_context(browser, two)
+        play_to_solution(page)
+        check("Q9 without extra facts the facts row is hidden", page.locator("#did-you-know-button").is_hidden() and page.locator("#next-steps .next-row:visible").count() == 2)
+        ctx.close()
+        # after the player's third puzzle the dots are gone
+        ctx, page, calls = make_context(browser, two, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-15", "2026-10-16", "2026-10-17"])})
+        play_to_solution(page)
+        check("Q10 no dots once the player has solved three puzzles", page.locator("#next-steps .next-dot:visible").count() == 0)
         ctx.close()
 
         # ---- R. one-tap rating on the result page ----
@@ -894,8 +905,6 @@ try:
             route.fulfill(status=201, headers={"access-control-allow-origin": "*"}, body="")
         page.route("**/rest/v1/survey_responses", svr)
         play_to_solution(page)
-        page.wait_for_selector("#share-panel:not([hidden])")
-        page.keyboard.press("Escape")
         page.wait_for_selector("#survey-panel:not([hidden])")
         check("S1 the survey opens the visit after the third solve", page.is_visible("#survey-panel") and "Question 1 of 4" in page.inner_text("#survey-progress"))
         check("S2 Next is off until an answer is picked", page.is_disabled("#survey-next-button"))
@@ -911,18 +920,18 @@ try:
         page.click("#survey-next-button")
         page.wait_for_selector("#sheet-root", state="hidden")
         page.wait_for_timeout(300)
-        check("S5 the answers are posted once and the sheets finish", len(sv) == 1 and sv[0].get("found_via") == "friend" and sorted(sv[0].get("reasons")) == ["friends", "stories"] and sv[0].get("difficulty") is None and sv[0].get("suggestion") == "More word puzzles", str(sv))
+        check("S5 the answers are posted once and the sheet closes", len(sv) == 1 and sv[0].get("found_via") == "friend" and sorted(sv[0].get("reasons")) == ["friends", "stories"] and sv[0].get("difficulty") is None and sv[0].get("suggestion") == "More word puzzles", str(sv))
         page.evaluate("localStorage.setItem('brainArcadeSheetsDone', '[]')")
         page.reload()
         play_to_solution(page)
-        page.wait_for_selector("#share-panel:not([hidden])")
-        check("S6 the survey never shows again", page.is_hidden("#survey-panel") and len(sv) == 1)
+        page.wait_for_timeout(1800)
+        check("S6 the survey never shows again", page.is_hidden("#sheet-root") and len(sv) == 1)
         ctx.close()
 
         # not on the day of the third solve, and not for fewer than three
         ctx, page, calls = make_context(browser, three, storage={"brainArcadeSolvedDates": json.dumps(["2026-10-20", "2026-10-21"]), "brainArcadeReminderDone": "existing"}, auto_sheets=True)
         play_to_solution(page)
-        page.wait_for_selector("#share-panel:not([hidden])")
+        page.wait_for_timeout(1800)
         check("S7 the third solve itself does not show the survey", page.is_hidden("#survey-panel") and page.evaluate("localStorage.getItem('brainArcadeSurveyDone')") is None)
         ctx.close()
 
@@ -931,8 +940,6 @@ try:
         sv = []
         page.route("**/rest/v1/survey_responses", svr)
         play_to_solution(page)
-        page.wait_for_selector("#share-panel:not([hidden])")
-        page.keyboard.press("Escape")
         page.wait_for_selector("#survey-panel:not([hidden])")
         page.click('#survey-panel [data-step="0"] [data-value="search"]')
         page.click(".sheet-close >> visible=true")

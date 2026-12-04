@@ -305,6 +305,7 @@ function renderCompletion(data) {
   $("completed-explanation").textContent = lead || "No explanation is available.";
   renderFacts($("did-you-know-text"), more);
   $("did-you-know-button").hidden = !more;
+  $("open-reminder-button").querySelector("small").textContent = readReminderDone() ? "Reminder set. Tap to change the time" : "Add a daily calendar reminder";
 
   $("completion-time").textContent = formatTime(data.elapsedSeconds || 0);
 
@@ -330,6 +331,7 @@ function renderCompletion(data) {
   renderChallengeResult(data);
   prepareRating(data);
   recordSolvedDate(data);
+  updateNextDots();
   startSheetSequence(data);
 }
 
@@ -1552,23 +1554,38 @@ function closeSheet(advance = false) {
   if (opener && typeof opener.focus === "function" && document.contains(opener)) opener.focus();
 }
 
-// Runs once per puzzle date: reminder (until confirmed), then feedback, then share.
+// Nothing opens by itself except the one-time survey; Did you know, the reminder and Challenge a friend
+// are rows under the result that the player taps when they want them.
 function startSheetSequence(data) {
   clearTimeout(sheetTimer);
   if (archiveDate || !data || !data.puzzleDate) return;
   if (readList(SHEETS_DONE_KEY).includes(data.puzzleDate)) return;
+  if (!surveyEligible(data.puzzleDate)) return;
   addToList(SHEETS_DONE_KEY, data.puzzleDate);
-  // "Did you know?" first, so it is read before anything else; then share, then the occasional asks.
-  const queue = [];
-  if (!$("did-you-know-button").hidden) queue.push("dyk-panel");
-  if (!readReminderDone()) queue.push("reminder-panel");
-  queue.push("share-panel");
-  if (surveyEligible(data.puzzleDate)) queue.push("survey-panel");
   sheetTimer = setTimeout(() => {
     if (currentSheet) return;
-    sheetQueue = queue;
-    openSheet(sheetQueue.shift(), true);
+    sheetQueue = [];
+    openSheet("survey-panel", true);
   }, 1200);
+}
+
+// Green "new" dots on the rows for a player's first puzzles; a dot goes once its row has been opened.
+const ROWS_SEEN_KEY = "brainArcadeRowsSeen";
+
+function updateNextDots() {
+  let early = true;
+  try { early = readList("brainArcadeSolvedDates").length <= 3; } catch (error) { early = true; }
+  const seen = readList(ROWS_SEEN_KEY);
+  document.querySelectorAll("#next-steps .next-row").forEach((row) => {
+    const dot = row.querySelector(".next-dot");
+    if (dot) dot.hidden = !early || seen.includes(row.dataset.row);
+  });
+}
+
+function markRowSeen(event) {
+  const row = event.currentTarget;
+  addToList(ROWS_SEEN_KEY, row.dataset.row);
+  updateNextDots();
 }
 
 // ----- One-tap rating on the result page -----
@@ -1877,6 +1894,7 @@ $("did-you-know-button").addEventListener("click", () => {
   trackAnalytics("did_you_know_opened", { game_name: "Brain Arcade" });
 });
 $("dyk-done-button").addEventListener("click", () => closeSheet(true));
+document.querySelectorAll("#next-steps .next-row").forEach((row) => row.addEventListener("click", markRowSeen));
 
 if ($("archive-open-button")) $("archive-open-button").hidden = !ARCHIVE_ENABLED;
 
