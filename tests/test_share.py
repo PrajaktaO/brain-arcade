@@ -790,6 +790,7 @@ try:
         page.wait_for_timeout(1800)
         check("Q1 nothing pops up by itself after a solve", page.is_hidden("#sheet-root"))
         check("Q2 with facts the card is Did you know? and shows them", page.locator("#tip-card").get_attribute("data-tip") == "dyk" and "230 strings" in page.inner_text("#tip-card"))
+        check("Q2b the tip card comes above the rating", page.evaluate("(() => { const a = document.getElementById('tip-card'); const r = document.getElementById('rating-box'); return !!(a.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING); })()"))
         check("Q3 the two shortcuts are still there", page.is_visible("#open-reminder-button") and page.is_visible("#open-share-button"))
         page.click("#open-share-button")
         check("Q4 the share shortcut opens Challenge a friend", page.is_visible("#share-panel"))

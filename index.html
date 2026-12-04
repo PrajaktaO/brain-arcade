@@ -125,6 +125,25 @@
         <p id="completed-explanation"></p>
       </section>
       <p id="challenge-result" class="challenge-result" role="status" hidden></p>
+      <section id="tip-card" class="tip-card" aria-labelledby="tip-title" data-tip="">
+        <div class="tip-head">
+          <span id="tip-icon" class="tip-icon"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false"><path d="M16 4a8 8 0 0 0-4 15v3h8v-3a8 8 0 0 0-4-15zM12 27h8"/></svg></span>
+          <h3 id="tip-title">Did you know?</h3>
+        </div>
+        <div id="did-you-know" class="did-you-know tip-facts" hidden>
+          <p id="did-you-know-text"></p>
+        </div>
+        <p id="tip-text" class="tip-text" hidden></p>
+        <button id="tip-action-button" class="tip-action" type="button" hidden>Add reminder</button>
+      </section>
+      <div class="quick-row" aria-label="More options">
+        <button id="open-reminder-button" class="quick-button" type="button">
+          <span class="quick-icon"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><path d="M8 22h16l-2-3v-6a6 6 0 0 0-12 0v6zM13 26h6"/></svg></span><span id="reminder-quick-label">Daily reminder</span>
+        </button>
+        <button id="open-share-button" class="quick-button" type="button">
+          <span class="quick-icon"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><path d="M11 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 26c0-5 3-8 8-8s8 3 8 8M22 13a3 3 0 1 0 0-6M24 19c3 1 5 3 5 7"/></svg></span><span>Challenge a friend</span>
+        </button>
+      </div>
       <section id="rating-box" class="rating-box" aria-labelledby="rating-heading">
         <div id="rating-body">
           <p id="rating-heading" class="rating-heading">Did you enjoy this puzzle?</p>
@@ -156,25 +175,6 @@
           <button id="rating-change-button" class="text-button" type="button">Change</button>
         </div>
       </section>
-      <section id="tip-card" class="tip-card" aria-labelledby="tip-title" data-tip="">
-        <div class="tip-head">
-          <span id="tip-icon" class="tip-icon"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false"><path d="M16 4a8 8 0 0 0-4 15v3h8v-3a8 8 0 0 0-4-15zM12 27h8"/></svg></span>
-          <h3 id="tip-title">Did you know?</h3>
-        </div>
-        <div id="did-you-know" class="did-you-know tip-facts" hidden>
-          <p id="did-you-know-text"></p>
-        </div>
-        <p id="tip-text" class="tip-text" hidden></p>
-        <button id="tip-action-button" class="tip-action" type="button" hidden>Add reminder</button>
-      </section>
-      <div class="quick-row" aria-label="More options">
-        <button id="open-reminder-button" class="quick-button" type="button">
-          <span class="quick-icon"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><path d="M8 22h16l-2-3v-6a6 6 0 0 0-12 0v6zM13 26h6"/></svg></span><span id="reminder-quick-label">Daily reminder</span>
-        </button>
-        <button id="open-share-button" class="quick-button" type="button">
-          <span class="quick-icon"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><path d="M11 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 26c0-5 3-8 8-8s8 3 8 8M22 13a3 3 0 1 0 0-6M24 19c3 1 5 3 5 7"/></svg></span><span>Challenge a friend</span>
-        </button>
-      </div>
       <div id="archive-nav" class="archive-nav" hidden>
         <button id="archive-nav-calendar" class="secondary-button" type="button">Play past puzzles</button>
         <button id="archive-nav-today" class="secondary-button" type="button" hidden>Today's puzzle</button>
