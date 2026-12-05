@@ -62,7 +62,7 @@ input:disabled {
   margin: 12px 0 28px;
 }
 
-.bear-logo { width: 52px; height: 52px; border-radius: 14px; flex: none; }
+.bac-logo { width: 56px; height: 40px; flex: none; }
 .bear-foot { width: 18px; height: 18px; vertical-align: -4px; border-radius: 5px; }
 .bear-hero { display: block; width: 150px; height: auto; margin: 0 auto 8px; }
 
