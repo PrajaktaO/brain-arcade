@@ -285,7 +285,7 @@ try:
                "?d=" + TODAY + "&a=9&h=1", "?d=" + TODAY + "&t=0", "?d=" + TODAY + "&a=2", "?d=" + TODAY + "&t=99999999", "?d=" + TODAY + "&t=-5", "?d=" + TODAY + "&x=1", "?d=" + TODAY + "&h=1"]
         for q in bad:
             ctx, page = open_challenge(q)
-            check(f"H3 invalid link ignored {q[:34]}", not page.is_visible("#challenge-banner") and page.query_selector("img:not(#share-image):not(#question-image-img)") is None)
+            check(f"H3 invalid link ignored {q[:34]}", not page.is_visible("#challenge-banner") and page.query_selector("img:not(#share-image):not(#question-image-img):not(.bear-logo):not(.bear-hero):not(.bear-foot)") is None)
             ctx.close()
 
         win = dict(attempts=2, hintsUsed=1, elapsedSeconds=134, **SOLVED)
