@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 350" width="300" height="350" role="img">
+<rect width="300" height="350" fill="#ffffff"/>
+<polygon points="150.0,328.0 235.0,288.0 150.0,248.0 65.0,288.0" fill="#e9e7f4" stroke="#20243a" stroke-width="1.5"/>
+<text x="217" y="336" font-family="Arial,sans-serif" font-size="13" fill="#6d7285" text-anchor="middle">table</text>
+<polygon points="150.0,306.0 105.0,280.0 105.0,228.0 150.0,254.0" fill="#e6e4f2" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="150.0,306.0 195.0,280.0 195.0,228.0 150.0,254.0" fill="#f7f6fc" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="150.0,254.0 105.0,228.0 150.0,202.0 195.0,228.0" fill="#ffffff" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<g transform="matrix(-45.033 -26.000 0.000 -52.000 150.000 306.000)" fill="#20243a">
+<circle cx="0.27" cy="0.27" r="0.095"/>
+<circle cx="0.27" cy="0.73" r="0.095"/>
+<circle cx="0.73" cy="0.27" r="0.095"/>
+<circle cx="0.73" cy="0.73" r="0.095"/>
+<circle cx="0.5" cy="0.5" r="0.095"/>
+</g>
+<g transform="matrix(45.033 -26.000 0.000 -52.000 150.000 306.000)" fill="#20243a">
+<circle cx="0.27" cy="0.27" r="0.095"/>
+<circle cx="0.27" cy="0.73" r="0.095"/>
+<circle cx="0.73" cy="0.27" r="0.095"/>
+<circle cx="0.73" cy="0.73" r="0.095"/>
+</g>
+<polygon points="150.0,254.0 105.0,228.0 105.0,176.0 150.0,202.0" fill="#e6e4f2" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="150.0,254.0 195.0,228.0 195.0,176.0 150.0,202.0" fill="#f7f6fc" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="150.0,202.0 105.0,176.0 150.0,150.0 195.0,176.0" fill="#ffffff" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<g transform="matrix(-45.033 -26.000 0.000 -52.000 150.000 254.000)" fill="#20243a">
+<circle cx="0.5" cy="0.5" r="0.095"/>
+</g>
+<g transform="matrix(45.033 -26.000 0.000 -52.000 150.000 254.000)" fill="#20243a">
+<circle cx="0.27" cy="0.73" r="0.095"/>
+<circle cx="0.5" cy="0.5" r="0.095"/>
+<circle cx="0.73" cy="0.27" r="0.095"/>
+</g>
+<polygon points="150.0,202.0 105.0,176.0 105.0,124.0 150.0,150.0" fill="#e6e4f2" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="150.0,202.0 195.0,176.0 195.0,124.0 150.0,150.0" fill="#f7f6fc" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="150.0,150.0 105.0,124.0 150.0,98.0 195.0,124.0" fill="#ffffff" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<g transform="matrix(-45.033 -26.000 0.000 -52.000 150.000 202.000)" fill="#20243a">
+<circle cx="0.27" cy="0.2" r="0.095"/>
+<circle cx="0.27" cy="0.5" r="0.095"/>
+<circle cx="0.27" cy="0.8" r="0.095"/>
+<circle cx="0.73" cy="0.2" r="0.095"/>
+<circle cx="0.73" cy="0.5" r="0.095"/>
+<circle cx="0.73" cy="0.8" r="0.095"/>
+</g>
+<g transform="matrix(45.033 -26.000 0.000 -52.000 150.000 202.000)" fill="#20243a">
+<circle cx="0.27" cy="0.27" r="0.095"/>
+<circle cx="0.27" cy="0.73" r="0.095"/>
+<circle cx="0.73" cy="0.27" r="0.095"/>
+<circle cx="0.73" cy="0.73" r="0.095"/>
+</g>
+<polygon points="150.0,150.0 105.0,124.0 105.0,72.0 150.0,98.0" fill="#e6e4f2" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="150.0,150.0 195.0,124.0 195.0,72.0 150.0,98.0" fill="#f7f6fc" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="150.0,98.0 105.0,72.0 150.0,46.0 195.0,72.0" fill="#ffffff" stroke="#20243a" stroke-width="2" stroke-linejoin="round"/>
+<g transform="matrix(-45.033 -26.000 0.000 -52.000 150.000 150.000)" fill="#20243a">
+<circle cx="0.27" cy="0.27" r="0.095"/>
+<circle cx="0.27" cy="0.73" r="0.095"/>
+<circle cx="0.73" cy="0.27" r="0.095"/>
+<circle cx="0.73" cy="0.73" r="0.095"/>
+<circle cx="0.5" cy="0.5" r="0.095"/>
+</g>
+<g transform="matrix(45.033 -26.000 0.000 -52.000 150.000 150.000)" fill="#20243a">
+<circle cx="0.5" cy="0.5" r="0.095"/>
+</g>
+<g transform="matrix(-45.033 -26.000 45.033 -26.000 150.000 98.000)" fill="#20243a">
+<circle cx="0.27" cy="0.73" r="0.095"/>
+<circle cx="0.5" cy="0.5" r="0.095"/>
+<circle cx="0.73" cy="0.27" r="0.095"/>
+</g>
+</svg>
