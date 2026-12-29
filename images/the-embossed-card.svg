@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 170" width="292" height="170" role="img">
+<rect width="292" height="170" fill="#ffffff"/>
+<rect x="4" y="4" width="284" height="82" rx="8" fill="#f4f3fb" stroke="#20243a" stroke-width="1.5"/>
+<circle cx="23" cy="22" r="6" fill="#20243a"/>
+<circle cx="23" cy="40" r="2.2" fill="#c9c6dc"/>
+<circle cx="23" cy="58" r="6" fill="#20243a"/>
+<circle cx="37" cy="22" r="6" fill="#20243a"/>
+<circle cx="37" cy="40" r="2.2" fill="#c9c6dc"/>
+<circle cx="37" cy="58" r="2.2" fill="#c9c6dc"/>
+<circle cx="63" cy="22" r="6" fill="#20243a"/>
+<circle cx="63" cy="40" r="2.2" fill="#c9c6dc"/>
+<circle cx="63" cy="58" r="6" fill="#20243a"/>
+<circle cx="77" cy="22" r="2.2" fill="#c9c6dc"/>
+<circle cx="77" cy="40" r="6" fill="#20243a"/>
+<circle cx="77" cy="58" r="2.2" fill="#c9c6dc"/>
+<circle cx="103" cy="22" r="6" fill="#20243a"/>
+<circle cx="103" cy="40" r="2.2" fill="#c9c6dc"/>
+<circle cx="103" cy="58" r="6" fill="#20243a"/>
+<circle cx="117" cy="22" r="6" fill="#20243a"/>
+<circle cx="117" cy="40" r="6" fill="#20243a"/>
+<circle cx="117" cy="58" r="2.2" fill="#c9c6dc"/>
+<circle cx="143" cy="22" r="2.2" fill="#c9c6dc"/>
+<circle cx="143" cy="40" r="6" fill="#20243a"/>
+<circle cx="143" cy="58" r="6" fill="#20243a"/>
+<circle cx="157" cy="22" r="6" fill="#20243a"/>
+<circle cx="157" cy="40" r="2.2" fill="#c9c6dc"/>
+<circle cx="157" cy="58" r="2.2" fill="#c9c6dc"/>
+<circle cx="183" cy="22" r="6" fill="#20243a"/>
+<circle cx="183" cy="40" r="2.2" fill="#c9c6dc"/>
+<circle cx="183" cy="58" r="6" fill="#20243a"/>
+<circle cx="197" cy="22" r="2.2" fill="#c9c6dc"/>
+<circle cx="197" cy="40" r="6" fill="#20243a"/>
+<circle cx="197" cy="58" r="2.2" fill="#c9c6dc"/>
+<circle cx="223" cy="22" r="6" fill="#20243a"/>
+<circle cx="223" cy="40" r="2.2" fill="#c9c6dc"/>
+<circle cx="223" cy="58" r="6" fill="#20243a"/>
+<circle cx="237" cy="22" r="2.2" fill="#c9c6dc"/>
+<circle cx="237" cy="40" r="6" fill="#20243a"/>
+<circle cx="237" cy="58" r="2.2" fill="#c9c6dc"/>
+<circle cx="263" cy="22" r="6" fill="#20243a"/>
+<circle cx="263" cy="40" r="2.2" fill="#c9c6dc"/>
+<circle cx="263" cy="58" r="6" fill="#20243a"/>
+<circle cx="277" cy="22" r="6" fill="#20243a"/>
+<circle cx="277" cy="40" r="6" fill="#20243a"/>
+<circle cx="277" cy="58" r="2.2" fill="#c9c6dc"/>
+<circle cx="23" cy="112" r="7" fill="#ffffff" stroke="#6d7285" stroke-width="1.2"/>
+<text x="23" y="116" font-family="Arial,sans-serif" font-size="10" fill="#20243a" text-anchor="middle">1</text>
+<circle cx="23" cy="130" r="7" fill="#ffffff" stroke="#6d7285" stroke-width="1.2"/>
+<text x="23" y="134" font-family="Arial,sans-serif" font-size="10" fill="#20243a" text-anchor="middle">2</text>
+<circle cx="23" cy="148" r="7" fill="#ffffff" stroke="#6d7285" stroke-width="1.2"/>
+<text x="23" y="152" font-family="Arial,sans-serif" font-size="10" fill="#20243a" text-anchor="middle">3</text>
+<circle cx="37" cy="112" r="7" fill="#ffffff" stroke="#6d7285" stroke-width="1.2"/>
+<text x="37" y="116" font-family="Arial,sans-serif" font-size="10" fill="#20243a" text-anchor="middle">4</text>
+<circle cx="37" cy="130" r="7" fill="#ffffff" stroke="#6d7285" stroke-width="1.2"/>
+<text x="37" y="134" font-family="Arial,sans-serif" font-size="10" fill="#20243a" text-anchor="middle">5</text>
+<circle cx="37" cy="148" r="7" fill="#ffffff" stroke="#6d7285" stroke-width="1.2"/>
+<text x="37" y="152" font-family="Arial,sans-serif" font-size="10" fill="#20243a" text-anchor="middle">6</text>
+<text x="56" y="128" font-family="Arial,sans-serif" font-size="13" fill="#6d7285">the six dot positions in each cell</text>
+</svg>
